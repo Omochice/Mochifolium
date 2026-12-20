@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Book Reader</string>
+    <string name="shelf_empty">No books yet</string>
+    <string name="shelf_unread">Not started</string>
+    <string name="shelf_progress">%1$d%% read</string>
 </resources>
