@@ -17,8 +17,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.omochice.bookreader.BookReaderApp
 import io.github.omochice.bookreader.R
 import kotlinx.coroutines.launch
-import org.readium.r2.navigator.epub.EpubNavigatorFactory
-import org.readium.r2.navigator.epub.EpubNavigatorFragment
+import org.readium.r2.navigator.Navigator
 
 /** Shows one book in a Readium navigator, scrolling vertically. */
 class ReaderActivity : FragmentActivity() {
@@ -37,30 +36,23 @@ class ReaderActivity : FragmentActivity() {
         setContentView(container)
 
         lifecycleScope.launch {
-            val opened = viewModel.open()
-            if (opened == null) {
+            val spec = viewModel.open()?.let(::navigatorSpecFor)
+            if (spec == null) {
                 Toast.makeText(this@ReaderActivity, R.string.reader_open_failed, Toast.LENGTH_LONG)
                     .show()
                 finish()
                 return@launch
             }
-            showNavigator(container.id, opened)
+            showNavigator(container.id, spec)
         }
     }
 
-    @OptIn(org.readium.r2.shared.ExperimentalReadiumApi::class)
-    private fun showNavigator(containerId: Int, opened: OpenedBook) {
-        supportFragmentManager.fragmentFactory =
-            EpubNavigatorFactory(opened.publication)
-                .createFragmentFactory(
-                    initialLocator = opened.initialLocator,
-                    initialPreferences = epubPreferences(),
-                )
+    private fun showNavigator(containerId: Int, spec: NavigatorSpec) {
+        supportFragmentManager.fragmentFactory = spec.fragmentFactory
         supportFragmentManager.commitNow {
-            add(containerId, EpubNavigatorFragment::class.java, Bundle(), NAVIGATOR_TAG)
+            add(containerId, spec.fragmentClass, Bundle(), NAVIGATOR_TAG)
         }
-        val navigator =
-            supportFragmentManager.findFragmentByTag(NAVIGATOR_TAG) as EpubNavigatorFragment
+        val navigator = supportFragmentManager.findFragmentByTag(NAVIGATOR_TAG) as Navigator
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 navigator.currentLocator.collect(viewModel::onLocatorChanged)
