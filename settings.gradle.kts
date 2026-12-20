@@ -22,4 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "book-reader-app"
 
-include(":app")
+include(":app", ":baselineprofile")
