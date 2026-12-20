@@ -2,6 +2,7 @@ package io.github.omochice.bookreader.data
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -75,6 +76,20 @@ class BookRepositoryTest {
         repository.removeBook(bookId)
 
         assertNull(repository.loadLocator(bookId))
+    }
+
+    @Test
+    fun `shelf lists books with their total progression, newest first`() = runTest {
+        now = 1_000L
+        val older = repository.addBook(sampleBook(title = "Older"))
+        now = 2_000L
+        val newer = repository.addBook(sampleBook(title = "Newer"))
+        repository.saveProgress(older, sampleLocator(progression = 0.3, totalProgression = 0.6))
+
+        val shelf = repository.observeShelf().first()
+
+        assertEquals(listOf(newer, older), shelf.map { it.id })
+        assertEquals(listOf(null, 0.6), shelf.map { it.totalProgression })
     }
 
     private fun sampleBook(title: String = "Sample") =

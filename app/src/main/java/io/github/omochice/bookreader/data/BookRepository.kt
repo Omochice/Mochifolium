@@ -1,5 +1,6 @@
 package io.github.omochice.bookreader.data
 
+import kotlinx.coroutines.flow.Flow
 import org.json.JSONObject
 import org.readium.r2.shared.publication.Locator
 
@@ -54,4 +55,7 @@ class BookRepository(
     /** @return the last reading position, or null when the book has never been read. */
     suspend fun loadLocator(bookId: Long): Locator? =
         dao.findProgress(bookId)?.let { Locator.fromJSON(JSONObject(it.locatorJson)) }
+
+    /** Books on the shelf, most recently added first. */
+    fun observeShelf(): Flow<List<ShelfItem>> = dao.observeShelf()
 }

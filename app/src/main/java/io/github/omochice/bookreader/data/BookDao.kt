@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
 
 /** Database access for books and their reading progress. */
 @Dao
@@ -18,4 +19,13 @@ interface BookDao {
 
     @Query("SELECT * FROM reading_progress WHERE bookId = :bookId")
     suspend fun findProgress(bookId: Long): ReadingProgressEntity?
+
+    @Query(
+        """
+        SELECT b.id, b.title, b.mediaType, b.coverPath, p.totalProgression
+        FROM books b LEFT JOIN reading_progress p ON p.bookId = b.id
+        ORDER BY b.addedAt DESC
+        """
+    )
+    fun observeShelf(): Flow<List<ShelfItem>>
 }
