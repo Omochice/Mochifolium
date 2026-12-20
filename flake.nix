@@ -61,6 +61,7 @@
           {
             projectRootFile = "flake.nix";
             settings.global.excludes = [ ];
+            settings.formatter.ktfmt.options = [ "--kotlinlang-style" ];
             settings.formatter.rumdl-format.options = [
               "--config"
               (toString rumdlConfig)
@@ -68,6 +69,7 @@
             programs = {
               # keep-sorted start block=yes
               keep-sorted.enable = true;
+              ktfmt.enable = true;
               nixfmt.enable = true;
               rumdl-format.enable = true;
               toml-sort.enable = true;
