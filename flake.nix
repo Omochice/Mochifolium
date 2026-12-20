@@ -36,7 +36,7 @@
         jdk = pkgs.jdk21;
         androidSdk =
           (pkgs.androidenv.composeAndroidPackages {
-            platformVersions = [ "37.0" ];
+            platformVersions = [ "37.2" ];
             buildToolsVersions = [ "37.0.0" ];
           }).androidsdk;
         treefmt = treefmt-nix.lib.evalModule pkgs (
