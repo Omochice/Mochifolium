@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.detekt)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -25,7 +26,12 @@ android {
         }
     }
 
+    // Readium's setup guide requires core library desugaring in the application module.
+    compileOptions { isCoreLibraryDesugaringEnabled = true }
+
     buildFeatures { compose = true }
+
+    testOptions { unitTests.isIncludeAndroidResources = true }
 }
 
 detekt {
@@ -42,4 +48,14 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+    implementation(libs.readium.shared)
+    coreLibraryDesugaring(libs.android.desugar.jdk.libs)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
