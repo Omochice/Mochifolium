@@ -1,0 +1,62 @@
+package io.github.omochice.bookreader.readium
+
+import android.content.Context
+import android.net.Uri
+import android.util.Log
+import io.github.omochice.bookreader.data.BookEntity
+import io.github.omochice.bookreader.data.BookSourceType
+import org.readium.r2.shared.publication.Publication
+import org.readium.r2.shared.util.AbsoluteUrl
+import org.readium.r2.shared.util.asset.Asset
+import org.readium.r2.shared.util.asset.AssetRetriever
+import org.readium.r2.shared.util.getOrElse
+import org.readium.r2.shared.util.http.DefaultHttpClient
+import org.readium.r2.shared.util.toAbsoluteUrl
+import org.readium.r2.streamer.PublicationOpener
+import org.readium.r2.streamer.parser.DefaultPublicationParser
+
+/**
+ * Opens the publication behind a book.
+ *
+ * Every way of reaching a file goes through here, so a new [BookSourceType] only changes this
+ * class.
+ */
+class BookSource(context: Context) {
+    private val httpClient = DefaultHttpClient()
+    private val assetRetriever = AssetRetriever(context.contentResolver, httpClient)
+    private val publicationOpener =
+        PublicationOpener(
+            DefaultPublicationParser(
+                context,
+                httpClient = httpClient,
+                assetRetriever = assetRetriever,
+                pdfFactory = null,
+            )
+        )
+
+    /** @return the publication, or null when the file is missing or cannot be parsed. */
+    suspend fun open(book: BookEntity): Publication? =
+        urlOf(book)?.let { retrieve(it) }?.let { openAsset(it) }
+
+    private fun urlOf(book: BookEntity): AbsoluteUrl? =
+        when (book.sourceType) {
+            BookSourceType.LOCAL_SAF -> Uri.parse(book.uri).toAbsoluteUrl()
+        }
+
+    private suspend fun retrieve(url: AbsoluteUrl): Asset? =
+        assetRetriever.retrieve(url).getOrElse {
+            Log.w(TAG, "Cannot retrieve $url: $it")
+            null
+        }
+
+    private suspend fun openAsset(asset: Asset): Publication? =
+        publicationOpener.open(asset, allowUserInteraction = false).getOrElse {
+            Log.w(TAG, "Cannot open publication: $it")
+            asset.close()
+            null
+        }
+
+    private companion object {
+        const val TAG = "BookSource"
+    }
+}

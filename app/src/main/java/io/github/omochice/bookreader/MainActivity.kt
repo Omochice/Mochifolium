@@ -22,6 +22,7 @@ import io.github.omochice.bookreader.data.SUPPORTED_MEDIA_TYPES
 import io.github.omochice.bookreader.data.SafBookImporter
 import io.github.omochice.bookreader.library.LibraryScreen
 import io.github.omochice.bookreader.library.LibraryViewModel
+import io.github.omochice.bookreader.reader.ReaderActivity
 
 /** Entry point that shows the shelf. */
 class MainActivity : ComponentActivity() {
@@ -52,7 +53,13 @@ class MainActivity : ComponentActivity() {
                         }
                     },
                 ) { padding ->
-                    LibraryScreen(shelf = shelf, contentPadding = padding)
+                    LibraryScreen(
+                        shelf = shelf,
+                        onOpenBook = { id ->
+                            startActivity(ReaderActivity.intent(this, id))
+                        },
+                        contentPadding = padding,
+                    )
                 }
             }
         }

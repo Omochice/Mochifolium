@@ -1,5 +1,6 @@
 package io.github.omochice.bookreader.library
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,6 +20,7 @@ import kotlin.math.roundToInt
 @Composable
 fun LibraryScreen(
     shelf: List<ShelfItem>,
+    onOpenBook: (Long) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -30,7 +32,10 @@ fun LibraryScreen(
     }
     LazyColumn(modifier = modifier.fillMaxSize(), contentPadding = contentPadding) {
         items(shelf, key = { it.id }) { item ->
-            ListItem(supportingContent = { Text(progressLabel(item.totalProgression)) }) {
+            ListItem(
+                supportingContent = { Text(progressLabel(item.totalProgression)) },
+                modifier = Modifier.clickable { onOpenBook(item.id) },
+            ) {
                 Text(item.title)
             }
         }

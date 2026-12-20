@@ -5,4 +5,5 @@
     <string name="shelf_unread">Not started</string>
     <string name="shelf_add">Add</string>
     <string name="shelf_progress">%1$d%% read</string>
+    <string name="reader_open_failed">Cannot open this book</string>
 </resources>
