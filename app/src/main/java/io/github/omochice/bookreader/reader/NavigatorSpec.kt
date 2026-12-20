@@ -2,9 +2,13 @@ package io.github.omochice.bookreader.reader
 
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentFactory
+import org.readium.adapter.pdfium.navigator.PdfiumDefaults
+import org.readium.adapter.pdfium.navigator.PdfiumEngineProvider
 import org.readium.r2.navigator.epub.EpubNavigatorFactory
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
 import org.readium.r2.navigator.epub.EpubPreferences
+import org.readium.r2.navigator.pdf.PdfNavigatorFactory
+import org.readium.r2.navigator.pdf.PdfNavigatorFragment
 import org.readium.r2.shared.ExperimentalReadiumApi
 import org.readium.r2.shared.publication.Publication
 
@@ -34,6 +38,15 @@ internal fun navigatorSpecFor(opened: OpenedBook): NavigatorSpec? {
                         initialPreferences = EpubPreferences(scroll = true),
                     ),
                 EpubNavigatorFragment::class.java,
+            )
+        publication.conformsTo(Publication.Profile.PDF) ->
+            NavigatorSpec(
+                PdfNavigatorFactory(
+                        publication,
+                        PdfiumEngineProvider(defaults = PdfiumDefaults(scroll = true)),
+                    )
+                    .createFragmentFactory(initialLocator = opened.initialLocator),
+                PdfNavigatorFragment::class.java,
             )
         else -> null
     }

@@ -5,6 +5,7 @@ import android.net.Uri
 import android.util.Log
 import io.github.omochice.bookreader.data.BookEntity
 import io.github.omochice.bookreader.data.BookSourceType
+import org.readium.adapter.pdfium.document.PdfiumDocumentFactory
 import org.readium.r2.shared.publication.Publication
 import org.readium.r2.shared.util.AbsoluteUrl
 import org.readium.r2.shared.util.asset.Asset
@@ -30,7 +31,7 @@ class BookSource(context: Context) {
                 context,
                 httpClient = httpClient,
                 assetRetriever = assetRetriever,
-                pdfFactory = null,
+                pdfFactory = PdfiumDocumentFactory(context),
             )
         )
 
