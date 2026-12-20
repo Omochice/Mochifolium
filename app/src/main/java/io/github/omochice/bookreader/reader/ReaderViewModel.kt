@@ -4,7 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.omochice.bookreader.data.BookRepository
 import io.github.omochice.bookreader.readium.BookSource
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import org.readium.r2.shared.publication.Locator
 import org.readium.r2.shared.publication.Publication
 
@@ -19,6 +20,15 @@ class ReaderViewModel(
 ) : ViewModel() {
     private var opened: OpenedBook? = null
 
+    // Scrolling emits a locator for nearly every frame.
+    // Only the last position matters, so writing each one would load the disk for nothing.
+    private val progressSaver =
+        DebouncedSaver<Locator>(viewModelScope, SAVE_DELAY_MS) { locator ->
+            // The final flush runs while the screen closes and viewModelScope is being cancelled.
+            // The write must still finish, or the last position would be lost.
+            withContext(NonCancellable) { repository.saveProgress(bookId, locator) }
+        }
+
     /**
      * Opens the book once; later calls, such as after a configuration change, reuse it.
      *
@@ -32,11 +42,16 @@ class ReaderViewModel(
     }
 
     /** Records [locator] as the current reading position. */
-    fun onLocatorChanged(locator: Locator) {
-        viewModelScope.launch { repository.saveProgress(bookId, locator) }
-    }
+    fun onLocatorChanged(locator: Locator) = progressSaver.update(locator)
+
+    /** Saves the latest position now, for when the screen is no longer visible. */
+    fun flushProgress() = progressSaver.flush()
 
     override fun onCleared() {
         opened?.publication?.close()
+    }
+
+    private companion object {
+        const val SAVE_DELAY_MS = 500L
     }
 }

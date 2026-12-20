@@ -47,6 +47,11 @@ class ReaderActivity : FragmentActivity() {
         }
     }
 
+    override fun onStop() {
+        viewModel.flushProgress()
+        super.onStop()
+    }
+
     private fun showNavigator(containerId: Int, spec: NavigatorSpec) {
         supportFragmentManager.fragmentFactory = spec.fragmentFactory
         supportFragmentManager.commitNow {
