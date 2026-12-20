@@ -25,7 +25,20 @@
     flake-utils.lib.eachDefaultSystem (
       system:
       let
-        pkgs = nixpkgs.legacyPackages.${system};
+        pkgs = import nixpkgs {
+          inherit system;
+          config = {
+            # The Android SDK is distributed under Google's license, so it is unfree and needs explicit acceptance.
+            allowUnfree = true;
+            android_sdk.accept_license = true;
+          };
+        };
+        jdk = pkgs.jdk21;
+        androidSdk =
+          (pkgs.androidenv.composeAndroidPackages {
+            platformVersions = [ "37.0" ];
+            buildToolsVersions = [ "37.0.0" ];
+          }).androidsdk;
         treefmt = treefmt-nix.lib.evalModule pkgs (
           { ... }:
           let
@@ -142,15 +155,31 @@
               '';
           # keep-sorted end
         };
-        devShells = pkgs.lib.pipe devPackages [
-          (pkgs.lib.attrsets.mapAttrs (
-            name: buildInputs:
-            pkgs.mkShell {
-              buildInputs = buildInputs ++ pre-commit-check.enabledPackages;
-              inherit (pre-commit-check) shellHook;
-            }
-          ))
-        ];
+        devShells =
+          let
+            toolShells = pkgs.lib.pipe devPackages [
+              (pkgs.lib.attrsets.mapAttrs (
+                name: buildInputs:
+                pkgs.mkShell {
+                  buildInputs = buildInputs ++ pre-commit-check.enabledPackages;
+                  inherit (pre-commit-check) shellHook;
+                }
+              ))
+            ];
+          in
+          toolShells
+          // {
+            # Gradle locates the SDK and JDK through these variables, which plain buildInputs do not export.
+            default = pkgs.mkShell {
+              inputsFrom = [ toolShells.default ];
+              packages = [
+                androidSdk
+                jdk
+              ];
+              ANDROID_HOME = "${androidSdk}/libexec/android-sdk";
+              JAVA_HOME = jdk.home;
+            };
+          };
         formatter = treefmt.config.build.wrapper;
         # keep-sorted end
       }
