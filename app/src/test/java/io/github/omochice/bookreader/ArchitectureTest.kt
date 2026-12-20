@@ -1,8 +1,7 @@
 package io.github.omochice.bookreader
 
 import com.lemonappdev.konsist.api.Konsist
-import com.lemonappdev.konsist.api.architecture.KoArchitectureCreator.assertArchitecture
-import com.lemonappdev.konsist.api.architecture.Layer
+import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 import com.lemonappdev.konsist.api.verify.assertFalse
 import org.junit.Test
 
@@ -10,36 +9,56 @@ class ArchitectureTest {
     private val production = Konsist.scopeFromProduction()
 
     @Test
-    fun `data does not depend on the UI`() {
-        // The entry points in the root package wire every layer together, so they are left out.
-        production
-            .slice { it.packagee?.name != "io.github.omochice.bookreader" }
-            .assertArchitecture {
-                val data = Layer("Data", "io.github.omochice.bookreader.data..")
-                val library = Layer("Library", "io.github.omochice.bookreader.library..")
-
-                library.dependsOn(data)
-                data.dependsOnNothing()
+    fun `each package imports only the packages allowed for it`() {
+        // Konsist 0.18 treats assertArchitecture dependsOn as a permission, not an exclusive list.
+        // An import of an unlisted layer would pass there, so the allowed sets are checked here.
+        production.files
+            .filter { layerOf(it.packagee?.name) != null }
+            .assertFalse { file ->
+                val own = layerOf(file.packagee?.name)
+                file.imports
+                    .mapNotNull { layerOf(it.name) }
+                    .any { it != own && it !in ALLOWED_DEPENDENCIES.getValue(own) }
             }
     }
 
     @Test
     fun `the shelf reaches storage only through the repository`() {
-        production.files
-            .filter {
-                it.packagee?.name?.startsWith("io.github.omochice.bookreader.library") == true
-            }
-            .assertFalse { file ->
-                file.imports.any { it.name.startsWith("androidx.room") || it.name.endsWith("Dao") }
-            }
+        filesIn("library").assertFalse { file ->
+            file.imports.any { it.name.startsWith("androidx.room") || it.name.endsWith("Dao") }
+        }
     }
 
     @Test
     fun `the shelf never opens a publication`() {
-        production.files
-            .filter {
-                it.packagee?.name?.startsWith("io.github.omochice.bookreader.library") == true
-            }
-            .assertFalse { file -> file.imports.any { it.name.startsWith("org.readium") } }
+        filesIn("library").assertFalse { file ->
+            file.imports.any { it.name.startsWith("org.readium") }
+        }
+    }
+
+    private fun filesIn(vararg layers: String): List<KoFileDeclaration> =
+        production.files.filter { layerOf(it.packagee?.name) in layers }
+
+    private companion object {
+        const val ROOT = "io.github.omochice.bookreader"
+
+        /**
+         * The packages each package may import.
+         *
+         * The root package holds entry points that wire everything together, so it is not listed.
+         */
+        val ALLOWED_DEPENDENCIES: Map<String?, Set<String>> =
+            mapOf(
+                "data" to emptySet(),
+                "library" to setOf("data"),
+            )
+
+        /** @return the top-level package under [ROOT] that [name] belongs to, if it is listed. */
+        fun layerOf(name: String?): String? =
+            name
+                ?.takeIf { it.startsWith("$ROOT.") }
+                ?.removePrefix("$ROOT.")
+                ?.substringBefore('.')
+                ?.takeIf { it in ALLOWED_DEPENDENCIES }
     }
 }
