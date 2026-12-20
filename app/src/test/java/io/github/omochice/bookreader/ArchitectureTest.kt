@@ -23,8 +23,8 @@ class ArchitectureTest {
     }
 
     @Test
-    fun `the shelf reaches storage only through the repository`() {
-        filesIn("library").assertFalse { file ->
+    fun `screens reach storage only through the repository`() {
+        filesIn("library", "reader").assertFalse { file ->
             file.imports.any { it.name.startsWith("androidx.room") || it.name.endsWith("Dao") }
         }
     }
@@ -51,6 +51,8 @@ class ArchitectureTest {
             mapOf(
                 "data" to emptySet(),
                 "library" to setOf("data"),
+                "readium" to setOf("data"),
+                "reader" to setOf("data", "readium"),
             )
 
         /** @return the top-level package under [ROOT] that [name] belongs to, if it is listed. */
