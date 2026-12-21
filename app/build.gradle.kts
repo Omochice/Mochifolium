@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.detekt)
     alias(libs.plugins.ksp)
     alias(libs.plugins.androidx.baselineprofile)
+    alias(libs.plugins.androidx.room)
 }
 
 android {
@@ -34,6 +35,9 @@ android {
 
     testOptions { unitTests.isIncludeAndroidResources = true }
 }
+
+// Exported schemas are what AutoMigration diffs against, so they are committed with the code.
+room { schemaDirectory("$projectDir/schemas") }
 
 detekt {
     buildUponDefaultConfig = true

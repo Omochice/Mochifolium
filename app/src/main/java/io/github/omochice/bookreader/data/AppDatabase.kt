@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 @Database(
     entities = [BookEntity::class, ReadingProgressEntity::class],
     version = 1,
-    exportSchema = false,
+    exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun bookDao(): BookDao
