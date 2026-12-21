@@ -6,6 +6,8 @@ import androidx.room.Room
 import io.github.omochice.bookreader.cover.CoverCache
 import io.github.omochice.bookreader.data.AppDatabase
 import io.github.omochice.bookreader.data.BookRepository
+import io.github.omochice.bookreader.data.FolderSync
+import io.github.omochice.bookreader.data.SafFolderScanner
 import io.github.omochice.bookreader.data.ShelfRepository
 import io.github.omochice.bookreader.readium.BookSource
 import java.io.File
@@ -22,6 +24,10 @@ class BookReaderApp : Application() {
 
     val shelfRepository: ShelfRepository by lazy {
         ShelfRepository(database.shelfDao(), repository)
+    }
+
+    val folderSync: FolderSync by lazy {
+        FolderSync(shelfRepository, SafFolderScanner(contentResolver))
     }
 
     val bookSource: BookSource by lazy { BookSource(this) }
