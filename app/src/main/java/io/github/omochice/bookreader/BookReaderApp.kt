@@ -6,14 +6,22 @@ import androidx.room.Room
 import io.github.omochice.bookreader.cover.CoverCache
 import io.github.omochice.bookreader.data.AppDatabase
 import io.github.omochice.bookreader.data.BookRepository
+import io.github.omochice.bookreader.data.ShelfRepository
 import io.github.omochice.bookreader.readium.BookSource
 import java.io.File
 
 /** Holds the process-wide singletons; no DI framework is used because there are only a few. */
 class BookReaderApp : Application() {
+    private val database: AppDatabase by lazy {
+        Room.databaseBuilder(this, AppDatabase::class.java, "book-reader.db").build()
+    }
+
     val repository: BookRepository by lazy {
-        val database = Room.databaseBuilder(this, AppDatabase::class.java, "book-reader.db").build()
         BookRepository(database.bookDao())
+    }
+
+    val shelfRepository: ShelfRepository by lazy {
+        ShelfRepository(database.shelfDao(), repository)
     }
 
     val bookSource: BookSource by lazy { BookSource(this) }

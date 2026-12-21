@@ -1,20 +1,24 @@
 package io.github.omochice.bookreader.data
 
-import kotlinx.coroutines.flow.Flow
 import org.json.JSONObject
 import org.readium.r2.shared.publication.Locator
 
-/** Details of a book about to be added to the shelf. */
+/**
+ * Details of a book about to be added to the shelf.
+ *
+ * @param relativeDir path from the folder it was found in, separated by `/`; empty otherwise.
+ */
 data class NewBook(
     val uri: String,
     val sourceType: BookSourceType,
     val mediaType: String,
     val title: String,
     val coverPath: String? = null,
+    val relativeDir: String = "",
 )
 
 /**
- * The shelf and reading positions.
+ * Books and their reading positions.
  *
  * @param clock returns the current time in epoch milliseconds.
  */
@@ -22,18 +26,26 @@ class BookRepository(
     private val dao: BookDao,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
-    /** @return the id of the added book. */
-    suspend fun addBook(book: NewBook): Long =
-        dao.insertBook(
-            BookEntity(
-                uri = book.uri,
-                sourceType = book.sourceType,
-                mediaType = book.mediaType,
-                title = book.title,
-                coverPath = book.coverPath,
-                addedAt = clock(),
+    /**
+     * @param folderId the folder the book was found in, or null when it was picked on its own.
+     * @return the id of the added book, or of the stored one with the same URI.
+     */
+    suspend fun addBook(book: NewBook, folderId: Long? = null): Long {
+        val id =
+            dao.insertBook(
+                BookEntity(
+                    uri = book.uri,
+                    sourceType = book.sourceType,
+                    mediaType = book.mediaType,
+                    title = book.title,
+                    coverPath = book.coverPath,
+                    addedAt = clock(),
+                    folderId = folderId,
+                    relativeDir = book.relativeDir,
+                )
             )
-        )
+        return if (id == NOT_INSERTED) checkNotNull(dao.findBookByUri(book.uri)).id else id
+    }
 
     /** Removes the book and its reading progress. */
     suspend fun removeBook(bookId: Long) = dao.deleteBook(bookId)
@@ -62,7 +74,7 @@ class BookRepository(
     /** @return the last reading position, or null when the book has never been read. */
     suspend fun loadLocator(bookId: Long): Locator? =
         dao.findProgress(bookId)?.let { Locator.fromJSON(JSONObject(it.locatorJson)) }
-
-    /** Books on the shelf, most recently added first. */
-    fun observeShelf(): Flow<List<ShelfItem>> = dao.observeShelf()
 }
+
+/** What Room returns from an insert that the IGNORE conflict strategy skipped. */
+internal const val NOT_INSERTED = -1L

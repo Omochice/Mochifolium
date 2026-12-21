@@ -9,7 +9,6 @@ import io.github.omochice.bookreader.data.BookRepository
 import io.github.omochice.bookreader.data.BookSourceType
 import io.github.omochice.bookreader.data.NewBook
 import java.io.File
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -88,8 +87,7 @@ class CoverCacheTest {
             render()
         }
 
-    private suspend fun coverPathOf(bookId: Long): String? =
-        repository.observeShelf().first().single { it.id == bookId }.coverPath
+    private suspend fun coverPathOf(bookId: Long): String? = repository.findBook(bookId)?.coverPath
 
     private fun sampleBook() =
         NewBook(

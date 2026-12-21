@@ -6,10 +6,12 @@ import androidx.lifecycle.viewModelScope
 import io.github.omochice.bookreader.data.BookRepository
 import io.github.omochice.bookreader.data.SafBookImporter
 import io.github.omochice.bookreader.data.ShelfItem
+import io.github.omochice.bookreader.data.ShelfRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -20,14 +22,16 @@ import kotlinx.coroutines.launch
  */
 class LibraryViewModel(
     private val repository: BookRepository,
+    shelfRepository: ShelfRepository,
     private val importer: SafBookImporter,
     private val fillMissingCovers: suspend () -> Unit,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
     /** Books on the shelf, most recently added first. */
     val shelf: StateFlow<List<ShelfItem>> =
-        repository
+        shelfRepository
             .observeShelf()
+            .map { it.books }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     init {

@@ -21,6 +21,7 @@ import org.robolectric.annotation.Config
 class BookRepositoryTest {
     private lateinit var database: AppDatabase
     private lateinit var repository: BookRepository
+    private lateinit var shelf: ShelfRepository
     private var now = 1_000L
 
     @Before
@@ -33,6 +34,7 @@ class BookRepositoryTest {
                 .allowMainThreadQueries()
                 .build()
         repository = BookRepository(database.bookDao(), clock = { now })
+        shelf = ShelfRepository(database.shelfDao(), repository, clock = { now })
     }
 
     @After
@@ -86,10 +88,10 @@ class BookRepositoryTest {
         val newer = repository.addBook(sampleBook(title = "Newer"))
         repository.saveProgress(older, sampleLocator(progression = 0.3, totalProgression = 0.6))
 
-        val shelf = repository.observeShelf().first()
+        val books = shelf.observeShelf().first().books
 
-        assertEquals(listOf(newer, older), shelf.map { it.id })
-        assertEquals(listOf(null, 0.6), shelf.map { it.totalProgression })
+        assertEquals(listOf(newer, older), books.map { it.id })
+        assertEquals(listOf(null, 0.6), books.map { it.totalProgression })
     }
 
     private fun sampleBook(title: String = "Sample") =

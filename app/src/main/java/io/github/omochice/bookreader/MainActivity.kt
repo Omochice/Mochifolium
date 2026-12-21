@@ -39,6 +39,7 @@ class MainActivity : ComponentActivity() {
                             initializer {
                                 LibraryViewModel(
                                     app.repository,
+                                    app.shelfRepository,
                                     importer,
                                     app.coverCache::fillMissing,
                                 )

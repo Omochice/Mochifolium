@@ -1,0 +1,89 @@
+package io.github.omochice.bookreader.data
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+
+/**
+ * Added folders, and what the shelf shows at each place.
+ *
+ * @param clock returns the current time in epoch milliseconds.
+ */
+class ShelfRepository(
+    private val dao: ShelfDao,
+    private val books: BookRepository,
+    private val clock: () -> Long = System::currentTimeMillis,
+) {
+    /**
+     * Keeps the folder on the shelf.
+     *
+     * @return the id of the added folder, or of the stored one with the same URI.
+     */
+    suspend fun addFolder(uri: String, name: String): Long {
+        val id = dao.insertFolder(FolderEntity(uri = uri, name = name, addedAt = clock()))
+        return if (id == NOT_INSERTED) checkNotNull(dao.findFolderByUri(uri)).id else id
+    }
+
+    /** @return the folders on the shelf. */
+    suspend fun findFolders(): List<FolderEntity> = dao.findFolders()
+
+    /**
+     * Makes the books of the folder match the result of a complete scan.
+     *
+     * Books no longer found are hidden rather than removed, so their reading positions return with
+     * the file.
+     *
+     * @param found every supported file under the folder.
+     */
+    suspend fun syncFolder(folderId: Long, found: List<NewBook>) {
+        val stored = dao.findBooksInFolder(folderId).associateBy { it.uri }
+        found.forEach { book ->
+            val current = stored[book.uri]
+            if (current == null) {
+                books.addBook(book, folderId)
+            } else {
+                dao.updateFoundBook(current.id, book.relativeDir, book.title)
+            }
+        }
+        val foundUris = found.mapTo(mutableSetOf()) { it.uri }
+        stored.values
+            .filter { !it.isMissing && it.uri !in foundUris }
+            .forEach { dao.markMissing(it.id) }
+    }
+
+    /**
+     * What the shelf shows at [location].
+     *
+     * At the top, books are listed newest first; inside a folder, by title.
+     */
+    fun observeShelf(location: ShelfLocation = ShelfLocation.Root): Flow<Shelf> =
+        when (location) {
+            ShelfLocation.Root ->
+                combine(dao.observeFolders(), dao.observeLooseBooks()) { folders, books ->
+                    Shelf(
+                        title = null,
+                        folders =
+                            folders.map { ShelfFolder(it.name, ShelfLocation.InFolder(it.id)) },
+                        books = books,
+                    )
+                }
+            is ShelfLocation.InFolder -> observeFolderShelf(location)
+        }
+
+    private fun observeFolderShelf(location: ShelfLocation.InFolder): Flow<Shelf> =
+        combine(
+            dao.observeFolder(location.folderId),
+            dao.observeDirs(location.folderId),
+            dao.observeBooksInDir(location.folderId, location.relativeDir),
+        ) { folder, dirs, books ->
+            Shelf(
+                title =
+                    listOfNotNull(folder?.name, location.relativeDir.ifEmpty { null })
+                        .joinToString("/"),
+                folders =
+                    childDirs(dirs, location.relativeDir).map { name ->
+                        ShelfFolder(name, location.child(name))
+                    },
+                books = books,
+            )
+        }
+}
