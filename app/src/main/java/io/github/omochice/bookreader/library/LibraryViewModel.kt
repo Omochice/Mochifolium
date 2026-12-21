@@ -13,10 +13,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** State of the shelf screen. */
+/**
+ * State of the shelf screen.
+ *
+ * @param fillMissingCovers stores the covers of the books that do not have one yet.
+ */
 class LibraryViewModel(
     private val repository: BookRepository,
     private val importer: SafBookImporter,
+    private val fillMissingCovers: suspend () -> Unit,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
     /** Books on the shelf, most recently added first. */
@@ -25,10 +30,16 @@ class LibraryViewModel(
             .observeShelf()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
+    init {
+        // Books added before covers were stored, or whose cover failed last time, get one here.
+        viewModelScope.launch(ioDispatcher) { fillMissingCovers() }
+    }
+
     /** Adds the picked document to the shelf; unsupported documents are skipped. */
     fun addBook(uri: Uri) {
         viewModelScope.launch(ioDispatcher) {
             importer.import(uri)?.let { repository.addBook(it) }
+            fillMissingCovers()
         }
     }
 

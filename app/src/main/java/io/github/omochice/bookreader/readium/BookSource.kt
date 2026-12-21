@@ -1,12 +1,15 @@
 package io.github.omochice.bookreader.readium
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
+import android.util.Size
 import io.github.omochice.bookreader.data.BookEntity
 import io.github.omochice.bookreader.data.BookSourceType
 import org.readium.adapter.pdfium.document.PdfiumDocumentFactory
 import org.readium.r2.shared.publication.Publication
+import org.readium.r2.shared.publication.services.coverFitting
 import org.readium.r2.shared.util.AbsoluteUrl
 import org.readium.r2.shared.util.asset.Asset
 import org.readium.r2.shared.util.asset.AssetRetriever
@@ -38,6 +41,19 @@ class BookSource(context: Context) {
     /** @return the publication, or null when the file is missing or cannot be parsed. */
     suspend fun open(book: BookEntity): Publication? =
         urlOf(book)?.let { retrieve(it) }?.let { openAsset(it) }
+
+    /**
+     * @param maxSize the largest size to return, in pixels.
+     * @return the cover of the book, or null when it has none or cannot be opened.
+     */
+    suspend fun cover(book: BookEntity, maxSize: Size): Bitmap? =
+        open(book)?.let { publication ->
+            try {
+                publication.coverFitting(maxSize)
+            } finally {
+                publication.close()
+            }
+        }
 
     private fun urlOf(book: BookEntity): AbsoluteUrl? =
         when (book.sourceType) {

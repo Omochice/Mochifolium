@@ -41,6 +41,13 @@ class BookRepository(
     /** @return the book, or null when it is not on the shelf. */
     suspend fun findBook(bookId: Long): BookEntity? = dao.findBook(bookId)
 
+    /** @return the books whose cover has not been stored yet. */
+    suspend fun findBooksWithoutCover(): List<BookEntity> = dao.findBooksWithoutCover()
+
+    /** Records where the cover image of the book is stored. */
+    suspend fun saveCoverPath(bookId: Long, coverPath: String) =
+        dao.updateCoverPath(bookId, coverPath)
+
     /** Records [locator] as the last reading position of the book. */
     suspend fun saveProgress(bookId: Long, locator: Locator) =
         dao.upsertProgress(

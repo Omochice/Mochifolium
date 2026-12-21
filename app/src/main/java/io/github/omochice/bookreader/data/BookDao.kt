@@ -15,6 +15,12 @@ interface BookDao {
 
     @Query("SELECT * FROM books WHERE id = :bookId") suspend fun findBook(bookId: Long): BookEntity?
 
+    @Query("SELECT * FROM books WHERE coverPath IS NULL")
+    suspend fun findBooksWithoutCover(): List<BookEntity>
+
+    @Query("UPDATE books SET coverPath = :coverPath WHERE id = :bookId")
+    suspend fun updateCoverPath(bookId: Long, coverPath: String)
+
     @Upsert suspend fun upsertProgress(progress: ReadingProgressEntity)
 
     @Query("SELECT * FROM reading_progress WHERE bookId = :bookId")

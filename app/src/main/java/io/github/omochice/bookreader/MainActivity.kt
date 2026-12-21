@@ -29,13 +29,21 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val repository = (application as BookReaderApp).repository
+        val app = application as BookReaderApp
         val importer = SafBookImporter(contentResolver)
         setContent {
             val viewModel: LibraryViewModel =
                 viewModel(
                     factory =
-                        viewModelFactory { initializer { LibraryViewModel(repository, importer) } }
+                        viewModelFactory {
+                            initializer {
+                                LibraryViewModel(
+                                    app.repository,
+                                    importer,
+                                    app.coverCache::fillMissing,
+                                )
+                            }
+                        }
                 )
             val shelf by viewModel.shelf.collectAsStateWithLifecycle()
             val pickDocument =
