@@ -20,6 +20,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "book-reader-app"
+rootProject.name = "mochifolium"
 
 include(":app", ":baselineprofile")

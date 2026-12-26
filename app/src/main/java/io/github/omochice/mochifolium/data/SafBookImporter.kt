@@ -1,0 +1,45 @@
+package io.github.omochice.mochifolium.data
+
+import android.content.ContentResolver
+import android.content.Intent
+import android.net.Uri
+import android.provider.OpenableColumns
+
+/** Media types the reader can open. */
+val SUPPORTED_MEDIA_TYPES: List<String> = listOf("application/epub+zip", "application/pdf")
+
+/**
+ * Describes a picked document as a book.
+ *
+ * @return null when [mimeType] is not one of [SUPPORTED_MEDIA_TYPES].
+ */
+fun newBookOf(uri: String, mimeType: String?, displayName: String?): NewBook? {
+    if (mimeType == null || mimeType !in SUPPORTED_MEDIA_TYPES) return null
+    val title = displayName?.substringBeforeLast('.')?.takeIf { it.isNotBlank() } ?: uri
+    return NewBook(
+        uri = uri,
+        sourceType = BookSourceType.LOCAL_SAF,
+        mediaType = mimeType,
+        title = title,
+    )
+}
+
+/** Turns documents picked through the Storage Access Framework into books. */
+class SafBookImporter(private val resolver: ContentResolver) {
+    /**
+     * Keeps read access to [uri] across restarts and describes it.
+     *
+     * @return null when the document is not a supported type.
+     * @throws SecurityException when the provider does not grant a persistable permission.
+     */
+    fun import(uri: Uri): NewBook? {
+        val book = newBookOf(uri.toString(), resolver.getType(uri), displayName(uri)) ?: return null
+        resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        return book
+    }
+
+    private fun displayName(uri: Uri): String? =
+        resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+            if (it.moveToFirst()) it.getString(0) else null
+        }
+}

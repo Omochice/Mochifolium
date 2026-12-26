@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.omochice.bookreader.baselineprofile"
+    namespace = "io.github.omochice.mochifolium.baselineprofile"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     buildToolsVersion = "37.0.0"
 
