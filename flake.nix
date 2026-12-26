@@ -90,6 +90,13 @@
           src = ./.;
           package = pkgs.prek;
           hooks = {
+            adrs-doctor = {
+              enable = true;
+              name = "adrs-doctor";
+              entry = "${pkgs.lib.getExe pkgs.adrs} doctor --warnings-as-errors";
+              files = "^doc/adr/.*\\.md$";
+              pass_filenames = false;
+            };
             gitleaks.enable = true;
             gitleaks-push = {
               enable = true;
@@ -114,6 +121,7 @@
           ];
           # keep-sorted end
           default = [
+            pkgs.adrs
             treefmt.config.build.wrapper
           ]
           ++ actions;
