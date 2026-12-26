@@ -1,0 +1,79 @@
+package io.github.omochice.mochifolium.readium
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.net.Uri
+import android.util.Log
+import android.util.Size
+import io.github.omochice.mochifolium.data.BookEntity
+import io.github.omochice.mochifolium.data.BookSourceType
+import org.readium.adapter.pdfium.document.PdfiumDocumentFactory
+import org.readium.r2.shared.publication.Publication
+import org.readium.r2.shared.publication.services.coverFitting
+import org.readium.r2.shared.util.AbsoluteUrl
+import org.readium.r2.shared.util.asset.Asset
+import org.readium.r2.shared.util.asset.AssetRetriever
+import org.readium.r2.shared.util.getOrElse
+import org.readium.r2.shared.util.http.DefaultHttpClient
+import org.readium.r2.shared.util.toAbsoluteUrl
+import org.readium.r2.streamer.PublicationOpener
+import org.readium.r2.streamer.parser.DefaultPublicationParser
+
+/**
+ * Opens the publication behind a book.
+ *
+ * Every way of reaching a file goes through here, so a new [BookSourceType] only changes this
+ * class.
+ */
+class BookSource(context: Context) {
+    private val httpClient = DefaultHttpClient()
+    private val assetRetriever = AssetRetriever(context.contentResolver, httpClient)
+    private val publicationOpener =
+        PublicationOpener(
+            DefaultPublicationParser(
+                context,
+                httpClient = httpClient,
+                assetRetriever = assetRetriever,
+                pdfFactory = PdfiumDocumentFactory(context),
+            )
+        )
+
+    /** @return the publication, or null when the file is missing or cannot be parsed. */
+    suspend fun open(book: BookEntity): Publication? =
+        urlOf(book)?.let { retrieve(it) }?.let { openAsset(it) }
+
+    /**
+     * @param maxSize the largest size to return, in pixels.
+     * @return the cover of the book, or null when it has none or cannot be opened.
+     */
+    suspend fun cover(book: BookEntity, maxSize: Size): Bitmap? =
+        open(book)?.let { publication ->
+            try {
+                publication.coverFitting(maxSize)
+            } finally {
+                publication.close()
+            }
+        }
+
+    private fun urlOf(book: BookEntity): AbsoluteUrl? =
+        when (book.sourceType) {
+            BookSourceType.LOCAL_SAF -> Uri.parse(book.uri).toAbsoluteUrl()
+        }
+
+    private suspend fun retrieve(url: AbsoluteUrl): Asset? =
+        assetRetriever.retrieve(url).getOrElse {
+            Log.w(TAG, "Cannot retrieve $url: $it")
+            null
+        }
+
+    private suspend fun openAsset(asset: Asset): Publication? =
+        publicationOpener.open(asset, allowUserInteraction = false).getOrElse {
+            Log.w(TAG, "Cannot open publication: $it")
+            asset.close()
+            null
+        }
+
+    private companion object {
+        const val TAG = "BookSource"
+    }
+}
