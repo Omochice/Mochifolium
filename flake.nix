@@ -1,5 +1,5 @@
 {
-  description = "sample description";
+  description = "Mochifolium, an EPUB and PDF reader for Android";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixpkgs-unstable";
