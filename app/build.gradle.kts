@@ -13,7 +13,7 @@ android {
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        applicationId = "io.github.omochice.bookreader"
+        applicationId = "io.github.omochice.mochifolium"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

@@ -18,7 +18,7 @@ class BaselineProfileGenerator {
 
     @Test
     fun startup() =
-        rule.collect(packageName = "io.github.omochice.bookreader") {
+        rule.collect(packageName = "io.github.omochice.mochifolium") {
             pressHome()
             startActivityAndWait()
         }
