@@ -15,7 +15,7 @@ import java.io.File
 /** Holds the process-wide singletons; no DI framework is used because there are only a few. */
 class MochifoliumApp : Application() {
     private val database: AppDatabase by lazy {
-        Room.databaseBuilder(this, AppDatabase::class.java, "book-reader.db").build()
+        Room.databaseBuilder(this, AppDatabase::class.java, "mochifolium.db").build()
     }
 
     val repository: BookRepository by lazy {
