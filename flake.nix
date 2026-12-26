@@ -179,6 +179,8 @@
                 jdk
               ];
               ANDROID_HOME = "${androidSdk}/libexec/android-sdk";
+              # The Android Gradle plugin refuses to build when this names another SDK, and GitHub's runners set it to their own.
+              ANDROID_SDK_ROOT = "${androidSdk}/libexec/android-sdk";
               JAVA_HOME = jdk.home;
             };
           };
