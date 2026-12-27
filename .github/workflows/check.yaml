@@ -20,6 +20,7 @@ jobs:
     outputs:
       # keep-sorted start
       android: ${{steps.changes.outputs.android}}
+      design: ${{steps.changes.outputs.design}}
       flake: ${{steps.changes.outputs.flake}}
       # keep-sorted end
     runs-on: ubuntu-latest
@@ -45,6 +46,8 @@ jobs:
               - config/**/*
               - flake.nix
               - flake.lock
+            design:
+              - doc/design.fig
             flake:
               - flake.nix
               - flake.lock
@@ -223,6 +226,74 @@ jobs:
           else
             gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" -f body="$BODY" >/dev/null
           fi
+  export-design:
+    timeout-minutes: 10
+    name: Export design preview
+    needs: path-filter
+    if: needs.path-filter.outputs.design == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      artifact-url: ${{ steps.upload-design.outputs.artifact-url }}
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Export the design to HTML
+        run: |
+          set -euo pipefail
+          PREVIEW="${RUNNER_TEMP}/design-${GITHUB_SHA}.html"
+          npx --yes --ignore-scripts @open-pencil/cli@0.19.0 export doc/design.fig --format html --html standalone --assets external --fonts assets --output "${RUNNER_TEMP}/design.html"
+          cd "$RUNNER_TEMP"
+          # A single file opens on a phone without unzipping, and only the external mode of the exporter writes the font files.
+          perl -MMIME::Base64 -0pe '
+            sub slurp { open my $fh, "<:raw", $_[0] or die "$_[0]: $!"; local $/; <$fh> }
+            s{<link[^>]*href="([^"]+\.css)"[^>]*>}{"<style>" . slurp($1) . "</style>"}e or die "no stylesheet";
+            s{url\(["\x27]?(?:\./)?(fonts/[^"\x27)]+)["\x27]?\)}{"url(data:font/woff2;base64," . encode_base64(slurp("design.assets/$1"), "") . ")"}ge or die "no fonts";
+            s/width=device-width, initial-scale=1/width=412/ or die "no viewport";
+          ' design.html > "$PREVIEW"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload-design
+        with:
+          archive: false
+          path: ${{ runner.temp }}/design-${{ github.sha }}.html
+          retention-days: 7
+  comment-design-preview:
+    timeout-minutes: 5
+    name: Comment design preview link
+    needs: export-design
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Post or update the design preview comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          ARTIFACT_URL: ${{ needs.export-design.outputs.artifact-url }}
+        run: |
+          set -euo pipefail
+          MARKER='<!-- design-preview-link -->'
+          BODY="${MARKER}
+          ### Design preview
+
+          [Open the design preview](${ARTIFACT_URL}) built from ${HEAD_SHA}.
+
+          The link requires signing in to GitHub and expires 7 days after the build."
+
+          COMMENT_IDS=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"${MARKER}\"))) | .id")
+          COMMENT_ID=${COMMENT_IDS%%$'\n'*}
+
+          if [[ -n "$COMMENT_ID" ]]; then
+            gh api --method PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${COMMENT_ID}" -f body="$BODY" >/dev/null
+          else
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" -f body="$BODY" >/dev/null
+          fi
   check-dev-shell:
     timeout-minutes: 20
     name: Check dev shell ${{ matrix.name }}
@@ -282,6 +353,8 @@ jobs:
       - check-dev-shell
       - check-fixup
       - comment-apk-link
+      - comment-design-preview
+      - export-design
       - flake-check
       - test-android
       # keep-sorted end
