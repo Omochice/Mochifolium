@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -46,7 +47,8 @@ fun ContinueReadingBar(book: ShelfItem, onContinue: () -> Unit, modifier: Modifi
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Cover(book, Modifier.size(width = 40.dp, height = 60.dp))
+                // Without the key, the previous cover stays until the new one is decoded.
+                key(book.id) { Cover(book, Modifier.size(width = 40.dp, height = 60.dp)) }
                 ReadingPosition(book, Modifier.weight(1f))
                 Button(
                     onClick = onContinue,
