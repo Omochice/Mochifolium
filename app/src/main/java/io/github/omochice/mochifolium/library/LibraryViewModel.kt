@@ -54,9 +54,10 @@ class LibraryViewModel(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     init {
-        // Folders may have changed while the app was closed, and books from them need covers.
+        // Files may have changed while the app was closed, and new books need covers.
         viewModelScope.launch(ioDispatcher) {
             folderSync.syncAll()
+            repository.syncPickedBooks { importer.exists(Uri.parse(it)) }
             fillMissingCovers()
         }
     }

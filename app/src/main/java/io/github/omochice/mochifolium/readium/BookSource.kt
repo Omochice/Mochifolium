@@ -7,6 +7,7 @@ import android.util.Log
 import android.util.Size
 import io.github.omochice.mochifolium.data.BookEntity
 import io.github.omochice.mochifolium.data.BookSourceType
+import java.io.IOException
 import org.readium.adapter.pdfium.document.PdfiumDocumentFactory
 import org.readium.r2.shared.publication.Publication
 import org.readium.r2.shared.publication.services.coverFitting
@@ -60,9 +61,18 @@ class BookSource(context: Context) {
             BookSourceType.LOCAL_SAF -> Uri.parse(book.uri).toAbsoluteUrl()
         }
 
+    // Readium lets the exceptions of the storage through instead of returning them as errors.
     private suspend fun retrieve(url: AbsoluteUrl): Asset? =
-        assetRetriever.retrieve(url).getOrElse {
-            Log.w(TAG, "Cannot retrieve $url: $it")
+        try {
+            assetRetriever.retrieve(url).getOrElse {
+                Log.w(TAG, "Cannot retrieve $url: $it")
+                null
+            }
+        } catch (e: IOException) {
+            Log.w(TAG, "Cannot read $url", e)
+            null
+        } catch (e: SecurityException) {
+            Log.w(TAG, "No access to $url", e)
             null
         }
 

@@ -4,6 +4,7 @@ import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.util.Log
 
 /** Media types the reader can open. */
 val SUPPORTED_MEDIA_TYPES: List<String> = listOf("application/epub+zip", "application/pdf")
@@ -38,8 +39,24 @@ class SafBookImporter(private val resolver: ContentResolver) {
         return book
     }
 
+    /** @return whether the document at [uri] can still be found and read. */
+    fun exists(uri: Uri): Boolean =
+        try {
+            resolver.query(uri, null, null, null, null)?.use { it.moveToFirst() } ?: false
+        } catch (e: SecurityException) {
+            Log.w(TAG, "No access to $uri", e)
+            false
+        } catch (e: IllegalArgumentException) {
+            Log.w(TAG, "Cannot find $uri", e)
+            false
+        }
+
     private fun displayName(uri: Uri): String? =
         resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
             if (it.moveToFirst()) it.getString(0) else null
         }
+
+    private companion object {
+        const val TAG = "SafBookImporter"
+    }
 }
