@@ -30,11 +30,13 @@ data class ShelfFolder(val name: String, val location: ShelfLocation.InFolder)
  * What the shelf shows at one [ShelfLocation].
  *
  * @param title the path of the place, or null at the top.
+ * @param name the last part of the path, or null at the top.
  */
 data class Shelf(
     val title: String?,
     val folders: List<ShelfFolder>,
     val books: List<ShelfItem>,
+    val name: String? = null,
 ) {
     companion object {
         /** A shelf with nothing on it. */
