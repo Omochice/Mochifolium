@@ -45,7 +45,10 @@ class BookRepository(
                     relativeDir = book.relativeDir,
                 )
             )
-        return if (id == NOT_INSERTED) checkNotNull(dao.findBookByUri(book.uri)).id else id
+        if (id != NOT_INSERTED) return id
+        val stored = checkNotNull(dao.findBookByUri(book.uri))
+        if (stored.isMissing) dao.updateMissing(stored.id, false)
+        return stored.id
     }
 
     /**
