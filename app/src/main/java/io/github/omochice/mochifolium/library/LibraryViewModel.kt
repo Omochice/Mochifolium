@@ -49,7 +49,7 @@ class LibraryViewModel(
 
     /** The book to continue, or null when no book has been read. */
     val lastRead: StateFlow<ShelfItem?> =
-        shelfRepository
+        repository
             .observeLastRead()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 

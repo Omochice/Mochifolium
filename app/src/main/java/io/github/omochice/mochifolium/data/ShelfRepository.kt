@@ -69,9 +69,6 @@ class ShelfRepository(
             is ShelfLocation.InFolder -> observeFolderShelf(location)
         }
 
-    /** The book read most recently, or null when no book has been read. */
-    fun observeLastRead(): Flow<ShelfItem?> = dao.observeLastRead()
-
     private fun observeFolderShelf(location: ShelfLocation.InFolder): Flow<Shelf> =
         combine(
             dao.observeFolder(location.folderId),

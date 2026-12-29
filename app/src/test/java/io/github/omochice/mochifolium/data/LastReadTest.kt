@@ -77,7 +77,7 @@ class LastReadTest {
         assertNull(lastRead())
     }
 
-    private suspend fun lastRead(): ShelfItem? = shelf.observeLastRead().first()
+    private suspend fun lastRead(): ShelfItem? = repository.observeLastRead().first()
 
     private suspend fun read(bookId: Long, at: Long) {
         now = at

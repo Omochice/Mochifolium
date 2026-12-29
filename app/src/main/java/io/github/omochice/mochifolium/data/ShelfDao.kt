@@ -57,15 +57,4 @@ interface ShelfDao {
 
     @Query("SELECT DISTINCT relativeDir FROM books WHERE folderId = :folderId AND isMissing = 0")
     fun observeDirs(folderId: Long): Flow<List<String>>
-
-    @Query(
-        """
-        SELECT b.id, b.title, b.mediaType, b.coverPath, p.totalProgression
-        FROM books b JOIN reading_progress p ON p.bookId = b.id
-        WHERE b.isMissing = 0
-        ORDER BY p.updatedAt DESC
-        LIMIT 1
-        """
-    )
-    fun observeLastRead(): Flow<ShelfItem?>
 }

@@ -1,5 +1,6 @@
 package io.github.omochice.mochifolium.data
 
+import kotlinx.coroutines.flow.Flow
 import org.json.JSONObject
 import org.readium.r2.shared.publication.Locator
 
@@ -74,6 +75,9 @@ class BookRepository(
     /** @return the last reading position, or null when the book has never been read. */
     suspend fun loadLocator(bookId: Long): Locator? =
         dao.findProgress(bookId)?.let { Locator.fromJSON(JSONObject(it.locatorJson)) }
+
+    /** The book read most recently, or null when no book has been read. */
+    fun observeLastRead(): Flow<ShelfItem?> = dao.observeLastRead()
 }
 
 /** What Room returns from an insert that the IGNORE conflict strategy skipped. */
