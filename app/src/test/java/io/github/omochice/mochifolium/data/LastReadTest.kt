@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -55,6 +56,26 @@ class LastReadTest {
             read(nested, at = 3)
             assertEquals("nested", lastRead()?.title)
         }
+
+    @Test
+    fun `a book whose file is gone is not the last read book`() = runTest {
+        val folderId = shelf.addFolder("content://tree/novels", "Novels")
+        val present = repository.addBook(book("present"))
+        val gone = repository.addBook(book("gone"), folderId)
+        read(present, at = 1)
+        read(gone, at = 2)
+
+        shelf.syncFolder(folderId, emptyList())
+
+        assertEquals("present", lastRead()?.title)
+    }
+
+    @Test
+    fun `there is no last read book until one is opened`() = runTest {
+        repository.addBook(book("unopened"))
+
+        assertNull(lastRead())
+    }
 
     private suspend fun lastRead(): ShelfItem? = shelf.observeLastRead().first()
 
