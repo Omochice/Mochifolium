@@ -1,17 +1,25 @@
 package io.github.omochice.mochifolium.library
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -19,7 +27,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.omochice.mochifolium.R
 import io.github.omochice.mochifolium.data.Shelf
@@ -27,7 +38,7 @@ import io.github.omochice.mochifolium.data.ShelfFolder
 import io.github.omochice.mochifolium.data.ShelfItem
 import io.github.omochice.mochifolium.data.ShelfLocation
 
-/** The folders and books at one place on the shelf, shown as a grid of covers. */
+/** The folders and books at one place on the shelf, folders first and books as a grid of covers. */
 @Composable
 fun LibraryScreen(
     shelf: Shelf,
@@ -42,45 +53,77 @@ fun LibraryScreen(
         }
         return
     }
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 140.dp),
-        modifier = modifier.fillMaxSize().padding(contentPadding),
-        contentPadding = PaddingValues(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+    // The top is clipped by the bar, while the bottom scrolls behind the bar for resuming a book.
+    BoxWithConstraints(
+        modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding())
     ) {
-        items(shelf.folders, key = { "folder:${it.location}" }) { folder ->
-            FolderTile(folder, Modifier.clickable { onOpenFolder(folder.location) })
-        }
-        items(shelf.books, key = { "book:${it.id}" }) { item ->
-            BookTile(item, Modifier.clickable { onOpenBook(item.id) })
+        val foldersPerRow = foldersPerRow(maxWidth)
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minCoverWidth(maxWidth)),
+            contentPadding =
+                PaddingValues(
+                    start = SHELF_PADDING,
+                    top = SHELF_PADDING,
+                    end = SHELF_PADDING,
+                    bottom = SHELF_PADDING + contentPadding.calculateBottomPadding(),
+                ),
+            horizontalArrangement = Arrangement.spacedBy(TILE_GAP),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            items(
+                shelf.folders.chunked(foldersPerRow),
+                key = { row -> "folder:${row.first().location}" },
+                span = { GridItemSpan(maxLineSpan) },
+            ) { row ->
+                FolderRow(row, foldersPerRow, onOpenFolder)
+            }
+            items(shelf.books, key = { "book:${it.id}" }) { item ->
+                BookTile(item, Modifier.clickable { onOpenBook(item.id) })
+            }
         }
     }
 }
 
 @Composable
-private fun FolderTile(folder: ShelfFolder, modifier: Modifier = Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Surface(
-            Modifier.fillMaxWidth().aspectRatio(COVER_ASPECT_RATIO),
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            shape = MaterialTheme.shapes.small,
-        ) {
-            Box(Modifier.padding(8.dp), contentAlignment = Alignment.Center) {
-                Text(folder.name, style = MaterialTheme.typography.titleSmall)
-            }
+private fun FolderRow(
+    folders: List<ShelfFolder>,
+    slots: Int,
+    onOpenFolder: (ShelfLocation) -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(TILE_GAP)) {
+        folders.forEach { folder ->
+            FolderButton(folder.name, { onOpenFolder(folder.location) }, Modifier.weight(1f))
         }
-        Text(
-            folder.name,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            stringResource(R.string.shelf_folder),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        repeat(slots - folders.size) { Spacer(Modifier.weight(1f)) }
+    }
+}
+
+@Composable
+private fun FolderButton(name: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val kind = stringResource(R.string.shelf_folder)
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = MaterialTheme.shapes.medium,
+    ) {
+        Row(
+            Modifier.heightIn(min = 48.dp).padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier.size(width = 16.dp, height = 24.dp)
+                    .background(MaterialTheme.colorScheme.primary, LEAF_SHAPE)
+                    .semantics { contentDescription = kind }
+            )
+            Text(
+                name,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
@@ -101,3 +144,16 @@ private fun BookTile(item: ShelfItem, modifier: Modifier = Modifier) {
         )
     }
 }
+
+/** Phones fit three covers in a row; a tablet has room for larger ones. */
+private fun minCoverWidth(shelfWidth: Dp): Dp = if (shelfWidth < 600.dp) 96.dp else 140.dp
+
+private fun foldersPerRow(shelfWidth: Dp): Int =
+    ((shelfWidth - SHELF_PADDING * 2 + TILE_GAP) / (180.dp + TILE_GAP)).toInt().coerceAtLeast(1)
+
+private val SHELF_PADDING = 16.dp
+
+private val TILE_GAP = 16.dp
+
+private val LEAF_SHAPE =
+    RoundedCornerShape(topStart = 2.dp, topEnd = 12.dp, bottomEnd = 2.dp, bottomStart = 12.dp)
