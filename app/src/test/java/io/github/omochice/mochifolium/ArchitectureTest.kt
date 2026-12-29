@@ -54,6 +54,7 @@ class ArchitectureTest {
                 "library" to setOf("data"),
                 "readium" to setOf("data"),
                 "reader" to setOf("data", "readium"),
+                "theme" to emptySet(),
             )
 
         /** @return the top-level package under [ROOT] that [name] belongs to, if it is listed. */
