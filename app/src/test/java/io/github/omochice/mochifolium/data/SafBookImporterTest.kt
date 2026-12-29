@@ -26,6 +26,7 @@ class SafBookImporterTest {
     fun `a document the storage does not know does not exist`() {
         assertFalse(existsWhen { documents() })
         assertFalse(existsWhen { null })
+        assertFalse(existsWhen { throw IllegalArgumentException("Unknown document") })
     }
 
     @Test
