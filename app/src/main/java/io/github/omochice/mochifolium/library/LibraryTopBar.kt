@@ -73,7 +73,7 @@ private fun AppTitle() {
                 .background(colorResource(R.color.ic_launcher_background)),
             contentAlignment = Alignment.Center,
         ) {
-            // An adaptive icon foreground has a margin for the launcher's mask, a third of its size.
+            // The foreground of an adaptive icon has a margin for the mask of the launcher.
             Image(
                 painterResource(R.mipmap.ic_launcher_foreground),
                 contentDescription = null,

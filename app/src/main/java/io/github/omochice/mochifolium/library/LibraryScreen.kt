@@ -54,9 +54,7 @@ fun LibraryScreen(
         return
     }
     // The top is clipped by the bar, while the bottom scrolls behind the bar for resuming a book.
-    BoxWithConstraints(
-        modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding())
-    ) {
+    BoxWithConstraints(modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding())) {
         val foldersPerRow = foldersPerRow(maxWidth)
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minCoverWidth(maxWidth)),
