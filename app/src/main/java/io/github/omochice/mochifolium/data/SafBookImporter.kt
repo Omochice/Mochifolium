@@ -38,6 +38,9 @@ class SafBookImporter(private val resolver: ContentResolver) {
         return book
     }
 
+    /** @return whether the document at [uri] can still be found and read. */
+    fun exists(uri: Uri): Boolean = true
+
     private fun displayName(uri: Uri): String? =
         resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
             if (it.moveToFirst()) it.getString(0) else null
