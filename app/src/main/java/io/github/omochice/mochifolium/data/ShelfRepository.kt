@@ -2,7 +2,6 @@ package io.github.omochice.mochifolium.data
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flowOf
 
 /**
  * Added folders, and what the shelf shows at each place.
@@ -71,7 +70,7 @@ class ShelfRepository(
         }
 
     /** The book read most recently, or null when no book has been read. */
-    fun observeLastRead(): Flow<ShelfItem?> = flowOf(null)
+    fun observeLastRead(): Flow<ShelfItem?> = dao.observeLastRead()
 
     private fun observeFolderShelf(location: ShelfLocation.InFolder): Flow<Shelf> =
         combine(
