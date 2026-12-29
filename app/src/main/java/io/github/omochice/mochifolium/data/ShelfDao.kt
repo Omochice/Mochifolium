@@ -62,6 +62,7 @@ interface ShelfDao {
         """
         SELECT b.id, b.title, b.mediaType, b.coverPath, p.totalProgression
         FROM books b JOIN reading_progress p ON p.bookId = b.id
+        WHERE b.isMissing = 0
         ORDER BY p.updatedAt DESC
         LIMIT 1
         """
