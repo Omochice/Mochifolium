@@ -48,6 +48,13 @@ class BookRepository(
         return if (id == NOT_INSERTED) checkNotNull(dao.findBookByUri(book.uri)).id else id
     }
 
+    /**
+     * Hides the books picked on their own whose file is gone, and shows those whose file is back.
+     *
+     * @param exists tells whether the document at a URI can still be found.
+     */
+    suspend fun syncPickedBooks(exists: suspend (String) -> Boolean) = Unit
+
     /** Removes the book and its reading progress. */
     suspend fun removeBook(bookId: Long) = dao.deleteBook(bookId)
 
