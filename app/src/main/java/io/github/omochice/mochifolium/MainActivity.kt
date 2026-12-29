@@ -15,12 +15,15 @@ import io.github.omochice.mochifolium.library.LibraryViewModel
 import io.github.omochice.mochifolium.reader.ReaderActivity
 import io.github.omochice.mochifolium.theme.LeafTheme
 
+/** Drawn behind the navigation buttons before Android 8, where they are always white. */
+private val DARK_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
+
 /** Entry point that shows the shelf. */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // The default picks white icons when the system is dark, which vanish on the light shelf.
-        val barStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        val barStyle = SystemBarStyle.light(Color.TRANSPARENT, DARK_SCRIM)
         enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
         val app = application as MochifoliumApp
         val importer = SafBookImporter(contentResolver)
