@@ -7,6 +7,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -71,6 +72,15 @@ class FolderShelfTest {
     }
 
     @Test
+    fun `a place inside a folder is named after the innermost directory`() = runTest {
+        val folderId = shelf.addFolder("content://tree/comics", "Comics")
+
+        assertEquals("Comics", nameOf(ShelfLocation.InFolder(folderId)))
+        assertEquals("A", nameOf(ShelfLocation.InFolder(folderId, "Series/A")))
+        assertNull(nameOf(ShelfLocation.Root))
+    }
+
+    @Test
     fun `scanning the same folder again does not duplicate its books`() = runTest {
         val folderId = shelf.addFolder("content://tree/comics", "Comics")
 
@@ -112,6 +122,9 @@ class FolderShelfTest {
 
         assertEquals(first, second)
     }
+
+    private suspend fun nameOf(location: ShelfLocation): String? =
+        shelf.observeShelf(location).first().name
 
     private suspend fun booksIn(folderId: Long): List<ShelfItem> =
         shelf.observeShelf(ShelfLocation.InFolder(folderId)).first().books

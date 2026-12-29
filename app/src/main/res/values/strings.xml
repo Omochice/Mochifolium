@@ -3,8 +3,11 @@
     <string name="app_name">Mochifolium</string>
     <string name="shelf_empty">No books yet</string>
     <string name="shelf_unread">Not started</string>
+    <string name="shelf_add">Add</string>
+    <string name="shelf_go_up">Go up one level</string>
     <string name="shelf_add_book">Add book</string>
     <string name="shelf_add_folder">Add folder</string>
+    <string name="shelf_continue">Continue</string>
     <string name="shelf_folder">Folder</string>
     <string name="shelf_progress">%1$d%% read</string>
     <string name="reader_open_failed">Cannot open this book</string>

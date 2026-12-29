@@ -1,10 +1,11 @@
 package io.github.omochice.mochifolium
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.material3.MaterialTheme
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -12,12 +13,18 @@ import io.github.omochice.mochifolium.data.SafBookImporter
 import io.github.omochice.mochifolium.library.LibraryRoute
 import io.github.omochice.mochifolium.library.LibraryViewModel
 import io.github.omochice.mochifolium.reader.ReaderActivity
+import io.github.omochice.mochifolium.theme.LeafTheme
+
+/** Drawn behind the navigation buttons before Android 8, where they are always white. */
+private val DARK_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
 
 /** Entry point that shows the shelf. */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // The default picks white icons when the system is dark, which vanish on the light shelf.
+        val barStyle = SystemBarStyle.light(Color.TRANSPARENT, DARK_SCRIM)
+        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
         val app = application as MochifoliumApp
         val importer = SafBookImporter(contentResolver)
         setContent {
@@ -36,7 +43,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                 )
-            MaterialTheme {
+            LeafTheme {
                 LibraryRoute(
                     viewModel,
                     onOpenBook = { id -> startActivity(ReaderActivity.intent(this, id)) },

@@ -8,6 +8,7 @@ import io.github.omochice.mochifolium.data.BookRepository
 import io.github.omochice.mochifolium.data.FolderSync
 import io.github.omochice.mochifolium.data.SafBookImporter
 import io.github.omochice.mochifolium.data.Shelf
+import io.github.omochice.mochifolium.data.ShelfItem
 import io.github.omochice.mochifolium.data.ShelfLocation
 import io.github.omochice.mochifolium.data.ShelfRepository
 import kotlinx.coroutines.CoroutineDispatcher
@@ -45,6 +46,12 @@ class LibraryViewModel(
         _location
             .flatMapLatest { shelfRepository.observeShelf(it) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), Shelf.EMPTY)
+
+    /** The book to continue, or null when no book has been read. */
+    val lastRead: StateFlow<ShelfItem?> =
+        repository
+            .observeLastRead()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     init {
         // Folders may have changed while the app was closed, and books from them need covers.
