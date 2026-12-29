@@ -1,5 +1,6 @@
 package io.github.omochice.mochifolium
 
+import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -22,8 +23,10 @@ private val DARK_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The default picks white icons when the system is dark, which vanish on the light shelf.
-        val barStyle = SystemBarStyle.light(Color.TRANSPARENT, DARK_SCRIM)
+        // SystemBarStyle.auto would lay a translucent band behind the navigation buttons.
+        val barStyle =
+            if (isSystemDark()) SystemBarStyle.dark(Color.TRANSPARENT)
+            else SystemBarStyle.light(Color.TRANSPARENT, DARK_SCRIM)
         enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
         val app = application as MochifoliumApp
         val importer = SafBookImporter(contentResolver)
@@ -51,4 +54,8 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    private fun isSystemDark(): Boolean =
+        resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+            Configuration.UI_MODE_NIGHT_YES
 }
