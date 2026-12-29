@@ -247,11 +247,13 @@ jobs:
           PREVIEW="${RUNNER_TEMP}/design-${GITHUB_SHA}.html"
           npx --yes --ignore-scripts @open-pencil/cli@0.19.0 export doc/design.fig --format html --html standalone --assets external --fonts assets --output "${RUNNER_TEMP}/design.html"
           cd "$RUNNER_TEMP"
-          # A single file opens on a phone without unzipping, and only the external mode of the exporter writes the font files.
+          # A single file opens on a phone without unzipping, and only the external mode of the exporter writes the font and image files.
           perl -MMIME::Base64 -0pe '
             sub slurp { open my $fh, "<:raw", $_[0] or die "$_[0]: $!"; local $/; <$fh> }
             s{<link[^>]*href="([^"]+\.css)"[^>]*>}{"<style>" . slurp($1) . "</style>"}e or die "no stylesheet";
             s{url\(["\x27]?(?:\./)?(fonts/[^"\x27)]+)["\x27]?\)}{"url(data:font/woff2;base64," . encode_base64(slurp("design.assets/$1"), "") . ")"}ge or die "no fonts";
+            s{src="(design\.assets/images/[^"]+\.png)"}{"src=\"data:image/png;base64," . encode_base64(slurp($1), "") . "\""}ge;
+            die "an asset is not inlined" if /design\.assets\//;
             s/width=device-width, initial-scale=1/width=412/ or die "no viewport";
           ' design.html > "$PREVIEW"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
