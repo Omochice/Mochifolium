@@ -12,7 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.omochice.mochifolium.data.SUPPORTED_MEDIA_TYPES
 import io.github.omochice.mochifolium.data.ShelfLocation
 
-/** The shelf screen with its top bar. */
+/** The shelf screen with its bars. */
 @Composable
 fun LibraryRoute(
     viewModel: LibraryViewModel,
@@ -20,6 +20,7 @@ fun LibraryRoute(
     modifier: Modifier = Modifier,
 ) {
     val shelf by viewModel.shelf.collectAsStateWithLifecycle()
+    val lastRead by viewModel.lastRead.collectAsStateWithLifecycle()
     val location by viewModel.location.collectAsStateWithLifecycle()
     val pickDocument =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -39,6 +40,9 @@ fun LibraryRoute(
                 onAddBook = { pickDocument.launch(SUPPORTED_MEDIA_TYPES.toTypedArray()) },
                 onAddFolder = { pickFolder.launch(null) },
             )
+        },
+        bottomBar = {
+            lastRead?.let { book -> ContinueReadingBar(book, onContinue = { onOpenBook(book.id) }) }
         },
     ) { padding ->
         LibraryScreen(
