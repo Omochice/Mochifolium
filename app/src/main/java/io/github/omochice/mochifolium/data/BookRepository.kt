@@ -53,7 +53,11 @@ class BookRepository(
      *
      * @param exists tells whether the document at a URI can still be found.
      */
-    suspend fun syncPickedBooks(exists: suspend (String) -> Boolean) = Unit
+    suspend fun syncPickedBooks(exists: suspend (String) -> Boolean) =
+        dao.findPickedBooks().forEach { book ->
+            val isMissing = !exists(book.uri)
+            if (isMissing != book.isMissing) dao.updateMissing(book.id, isMissing)
+        }
 
     /** Removes the book and its reading progress. */
     suspend fun removeBook(bookId: Long) = dao.deleteBook(bookId)

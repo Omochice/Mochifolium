@@ -23,6 +23,12 @@ interface BookDao {
     @Query("SELECT * FROM books WHERE coverPath IS NULL AND isMissing = 0")
     suspend fun findBooksWithoutCover(): List<BookEntity>
 
+    @Query("SELECT * FROM books WHERE folderId IS NULL")
+    suspend fun findPickedBooks(): List<BookEntity>
+
+    @Query("UPDATE books SET isMissing = :isMissing WHERE id = :bookId")
+    suspend fun updateMissing(bookId: Long, isMissing: Boolean)
+
     @Query("UPDATE books SET coverPath = :coverPath WHERE id = :bookId")
     suspend fun updateCoverPath(bookId: Long, coverPath: String)
 
