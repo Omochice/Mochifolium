@@ -2,6 +2,8 @@ package io.github.omochice.mochifolium.readium
 
 import android.content.ContentProvider
 import android.content.ContentValues
+import android.content.Context
+import android.content.pm.ProviderInfo
 import android.database.Cursor
 import android.graphics.Bitmap
 import android.net.Uri
@@ -33,9 +35,10 @@ class BookSourceTest {
     }
 
     private suspend fun coverFrom(storage: ContentProvider): Bitmap? {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        storage.attachInfo(context, ProviderInfo().apply { authority = AUTHORITY })
         ShadowContentResolver.registerProviderInternal(AUTHORITY, storage)
-        return BookSource(ApplicationProvider.getApplicationContext())
-            .cover(goneBook(), Size(480, 720))
+        return BookSource(context).cover(goneBook(), Size(480, 720))
     }
 
     private fun goneBook() =
