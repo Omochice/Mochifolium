@@ -73,6 +73,16 @@ class PickedBooksTest {
         assertEquals(listOf("vol1"), shownAt(ShelfLocation.InFolder(folderId)))
     }
 
+    @Test
+    fun `picking a hidden book again shows it`() = runTest {
+        repository.addBook(book("vol1"))
+        repository.syncPickedBooks { false }
+
+        repository.addBook(book("vol1"))
+
+        assertEquals(listOf("vol1"), shownAt(ShelfLocation.Root))
+    }
+
     private suspend fun shownAt(location: ShelfLocation): List<String> =
         shelf.observeShelf(location).first().books.map { it.title }
 
