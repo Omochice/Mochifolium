@@ -87,6 +87,8 @@ class ShelfRepository(
                         ShelfFolder(name, location.child(name))
                     },
                 books = books,
+                name =
+                    location.relativeDir.substringAfterLast('/').ifEmpty { folder?.name.orEmpty() },
             )
         }
 }
