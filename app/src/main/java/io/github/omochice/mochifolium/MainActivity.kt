@@ -16,18 +16,15 @@ import io.github.omochice.mochifolium.library.LibraryViewModel
 import io.github.omochice.mochifolium.reader.ReaderActivity
 import io.github.omochice.mochifolium.theme.LeafTheme
 
-/** Drawn behind the navigation buttons before Android 8, where they are always white. */
-private val DARK_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
-
 /** Entry point that shows the shelf. */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // SystemBarStyle.auto also follows the dark mode, but since Android 10 it makes the system
-        // draw a translucent band behind the navigation buttons, which would cover the shelf.
+        // SystemBarStyle.auto also follows the dark mode, but it makes the system draw a
+        // translucent band behind the navigation buttons, which would cover the shelf.
         val barStyle =
             if (isSystemDark()) SystemBarStyle.dark(Color.TRANSPARENT)
-            else SystemBarStyle.light(Color.TRANSPARENT, DARK_SCRIM)
+            else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
         val app = application as MochifoliumApp
         val importer = SafBookImporter(contentResolver)

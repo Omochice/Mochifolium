@@ -41,8 +41,7 @@ class ReaderActivity : FragmentActivity() {
         // The reading position lives in the database, so nothing is lost by recreating it.
         super.onCreate(null)
         // Not the automatic style, because the page stays white in dark mode.
-        // The second colour shows only before Android 8, where the navigation buttons are white.
-        val barStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.BLACK)
+        val barStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
         val container =
             FrameLayout(this).apply {
