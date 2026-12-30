@@ -42,9 +42,15 @@ class BookSource(
             )
         )
 
-    /** @return the publication, or null when the file is missing or cannot be parsed. */
-    suspend fun open(book: BookEntity): Publication? =
-        urlOf(book)?.let { retrieve(it) }?.let { openAsset(it) }
+    /** @return whether [open] can start without waiting for the file. */
+    suspend fun isReady(book: BookEntity): Boolean = storageOf(book.sourceType).isReady(book)
+
+    /**
+     * @param onProgress receives how much of the wait for the file is over, from 0.0 to 1.0.
+     * @return the publication, or null when the file is missing or cannot be parsed.
+     */
+    suspend fun open(book: BookEntity, onProgress: (Float) -> Unit = {}): Publication? =
+        urlOf(book, onProgress)?.let { retrieve(it) }?.let { openAsset(it) }
 
     /**
      * @param maxSize the largest size to return, in pixels.
@@ -59,8 +65,8 @@ class BookSource(
             }
         }
 
-    private suspend fun urlOf(book: BookEntity): AbsoluteUrl? =
-        storageOf(book.sourceType).locate(book)?.let { Uri.parse(it).toAbsoluteUrl() }
+    private suspend fun urlOf(book: BookEntity, onProgress: (Float) -> Unit): AbsoluteUrl? =
+        storageOf(book.sourceType).locate(book, onProgress)?.let { Uri.parse(it).toAbsoluteUrl() }
 
     // Readium lets the exceptions of the storage through instead of returning them as errors.
     private suspend fun retrieve(url: AbsoluteUrl): Asset? =

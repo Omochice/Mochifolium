@@ -12,6 +12,7 @@ import java.io.File
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -79,6 +80,20 @@ class CoverCacheTest {
 
         assertNull(coverPathOf(bookId))
         assertEquals(1, rendered.size)
+    }
+
+    @Test
+    fun `a book that is not ready is left alone until it is`() = runTest {
+        val bookId = repository.addBook(sampleBook())
+        var isReady = false
+        val cache = CoverCache(folder.root, repository, { isReady }) { sampleBitmap() }
+
+        cache.fillMissing()
+        assertNull(coverPathOf(bookId))
+
+        isReady = true
+        cache.fillMissing()
+        assertNotNull(coverPathOf(bookId))
     }
 
     private fun cacheRendering(render: () -> Bitmap?) =

@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,7 +29,7 @@ class FolderSyncTest {
             .allowMainThreadQueries()
             .build()
     private val shelf = ShelfRepository(database.shelfDao(), BookRepository(database.bookDao()))
-    private val folderSync = FolderSync(shelf, SafStorage(context.contentResolver))
+    private val folderSync = FolderSync(shelf) { SafStorage(context.contentResolver) }
     private var answer: () -> Cursor? = { null }
 
     @Before
@@ -71,6 +73,28 @@ class FolderSyncTest {
         assertEquals(listOf("vol1"), shownInFolder())
     }
 
+    @Test
+    fun `each folder is scanned by its own storage, the device first`() = runTest {
+        val scanned = mutableListOf<BookSourceType>()
+        val folderSync = FolderSync(shelf) { type -> RecordingStorage { scanned += type } }
+        folderSync.add("smb://1/books", "Books", BookSourceType.SMB)
+        folderSync.add("content://tree/comics", "Comics", BookSourceType.LOCAL_SAF)
+        scanned.clear()
+
+        folderSync.syncAll()
+
+        assertEquals(listOf(BookSourceType.LOCAL_SAF, BookSourceType.SMB), scanned)
+    }
+
+    @Test
+    fun `adding a folder tells whether it could be read`() = runTest {
+        answer = { null }
+        assertFalse(folderSync.add(TREE_URI, "Comics"))
+
+        answer = { documents("vol1") }
+        assertTrue(folderSync.add(TREE_URI, "Comics"))
+    }
+
     private suspend fun shownInFolder(): List<String> {
         val folder = shelf.observeShelf(ShelfLocation.Root).first().folders.single()
         return shelf.observeShelf(folder.location).first().books.map { it.title }
@@ -90,4 +114,15 @@ class FolderSyncTest {
         const val AUTHORITY = "storage.fake"
         val TREE_URI = DocumentsContract.buildTreeDocumentUri(AUTHORITY, "comics").toString()
     }
+}
+
+private class RecordingStorage(private val onScan: () -> Unit) : BookStorage {
+    override suspend fun scan(folderUri: String): List<NewBook> {
+        onScan()
+        return emptyList()
+    }
+
+    override suspend fun isReady(book: BookEntity): Boolean = true
+
+    override suspend fun locate(book: BookEntity, onProgress: (Float) -> Unit): String? = null
 }
