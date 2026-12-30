@@ -10,6 +10,9 @@ import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.insets.GradientProtection
+import androidx.core.view.insets.ProtectionLayout
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.commitNow
 import androidx.lifecycle.Lifecycle
@@ -45,18 +48,20 @@ class ReaderActivity : FragmentActivity() {
             FrameLayout(this).apply {
                 id = View.generateViewId()
                 setBackgroundColor(Color.WHITE)
-                padForSystemBars()
             }
-        setContentView(container)
+        // Not a solid bar, which would cut the page off below the clock.
+        val fade = GradientProtection(WindowInsetsCompat.Side.TOP, Color.WHITE)
+        setContentView(ProtectionLayout(this, listOf(fade)).apply { addView(container) })
 
         lifecycleScope.launch {
-            val spec = viewModel.open()?.let(::navigatorSpecFor)
+            val spec = viewModel.open()?.let { navigatorSpecFor(it, container.coveredTopInDp()) }
             if (spec == null) {
                 Toast.makeText(this@ReaderActivity, R.string.reader_open_failed, Toast.LENGTH_LONG)
                     .show()
                 finish()
                 return@launch
             }
+            container.padForSystemBars(isTopLeftToPage = spec.scrollsBehindStatusBar)
             showNavigator(container.id, spec)
         }
     }
