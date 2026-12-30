@@ -2,11 +2,17 @@ package io.github.omochice.mochifolium.reader
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.Toast
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.insets.GradientProtection
+import androidx.core.view.insets.ProtectionLayout
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.commitNow
 import androidx.lifecycle.Lifecycle
@@ -34,17 +40,34 @@ class ReaderActivity : FragmentActivity() {
         // after an asynchronous open, so restoring it here would crash.
         // The reading position lives in the database, so nothing is lost by recreating it.
         super.onCreate(null)
-        val container = FrameLayout(this).apply { id = View.generateViewId() }
-        setContentView(container)
+        // Not the automatic style, because the page stays white in dark mode.
+        // The second colour shows only before Android 8, where the navigation buttons are white.
+        val barStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.BLACK)
+        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+        val container =
+            FrameLayout(this).apply {
+                id = View.generateViewId()
+                setBackgroundColor(Color.WHITE)
+            }
+        // Not a solid bar, which would cut the page off below the clock.
+        val fade = GradientProtection(WindowInsetsCompat.Side.TOP, Color.WHITE)
+        setContentView(ProtectionLayout(this, listOf(fade)).apply { addView(container) })
 
+        // Not opened right away, because a book kept across a rotation is ready before the window
+        // knows how much the status bar covers.
+        container.post { openBook(container) }
+    }
+
+    private fun openBook(container: View) {
         lifecycleScope.launch {
-            val spec = viewModel.open()?.let(::navigatorSpecFor)
+            val spec = viewModel.open()?.let { navigatorSpecFor(it, container.coveredTopInDp()) }
             if (spec == null) {
                 Toast.makeText(this@ReaderActivity, R.string.reader_open_failed, Toast.LENGTH_LONG)
                     .show()
                 finish()
                 return@launch
             }
+            container.padForSystemBars(isTopLeftToPage = spec.scrollsBehindStatusBar)
             showNavigator(container.id, spec)
         }
     }
