@@ -32,6 +32,8 @@ class ReaderViewModel(
     /**
      * Opens the book once; later calls, such as after a configuration change, reuse it.
      *
+     * A reused book starts at the current reading position.
+     *
      * @return null when the book is not on the shelf or its file cannot be opened.
      */
     suspend fun open(): OpenedBook? = opened ?: load()?.also { opened = it }
@@ -42,7 +44,10 @@ class ReaderViewModel(
     }
 
     /** Records [locator] as the current reading position. */
-    fun onLocatorChanged(locator: Locator) = progressSaver.update(locator)
+    fun onLocatorChanged(locator: Locator) {
+        opened = opened?.let { OpenedBook(it.publication, locator) }
+        progressSaver.update(locator)
+    }
 
     /** Saves the latest position now, for when the screen is no longer visible. */
     fun flushProgress() = progressSaver.flush()
