@@ -71,8 +71,12 @@ class BookRepository(
     /** @return the book, or null when it is not on the shelf. */
     suspend fun findBook(bookId: Long): BookEntity? = dao.findBook(bookId)
 
+    /** @return every book that is shown on the shelf. */
+    suspend fun findShownBooks(): List<BookEntity> = dao.findShownBooks()
+
     /** @return the books whose cover has not been stored yet. */
-    suspend fun findBooksWithoutCover(): List<BookEntity> = dao.findBooksWithoutCover()
+    suspend fun findBooksWithoutCover(): List<BookEntity> =
+        findShownBooks().filter { it.coverPath == null }
 
     /** Records where the cover image of the book is stored. */
     suspend fun saveCoverPath(bookId: Long, coverPath: String) =

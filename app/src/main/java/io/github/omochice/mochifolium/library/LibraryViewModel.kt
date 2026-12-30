@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalCoroutinesApi::class)
 class LibraryViewModel(
     private val repository: BookRepository,
-    shelfRepository: ShelfRepository,
+    private val shelfRepository: ShelfRepository,
     private val importer: SafBookImporter,
     private val folderSync: FolderSync,
     private val fillMissingCovers: suspend () -> Unit,
@@ -58,13 +58,17 @@ class LibraryViewModel(
         viewModelScope.launch(ioDispatcher) {
             repository.syncPickedBooks { importer.exists(Uri.parse(it)) }
             folderSync.syncAll()
+            shelfRepository.refreshReadiness()
             fillMissingCovers()
         }
     }
 
-    /** Stores the covers of the books that have become ready. */
-    fun updateCovers() {
-        viewModelScope.launch(ioDispatcher) { fillMissingCovers() }
+    /** Shows which books have been downloaded since, with their covers. */
+    fun onShown() {
+        viewModelScope.launch(ioDispatcher) {
+            shelfRepository.refreshReadiness()
+            fillMissingCovers()
+        }
     }
 
     /** Shows the shelf at [target]. */

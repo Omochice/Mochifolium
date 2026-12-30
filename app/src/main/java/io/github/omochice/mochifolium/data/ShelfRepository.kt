@@ -1,18 +1,30 @@
 package io.github.omochice.mochifolium.data
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 
 /**
  * Added folders, and what the shelf shows at each place.
  *
+ * @param isReady tells whether a book can be opened without waiting for its file.
  * @param clock returns the current time in epoch milliseconds.
  */
 class ShelfRepository(
     private val dao: ShelfDao,
     private val books: BookRepository,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val isReady: suspend (BookEntity) -> Boolean = { true },
 ) {
+    // Kept in memory, because a copy can be gone after the backup of the device was restored.
+    private val unreadyBookIds = MutableStateFlow(emptySet<Long>())
+
+    /** Finds out again which books are ready; the shelf shows the former answer until then. */
+    suspend fun refreshReadiness() {
+        unreadyBookIds.value =
+            books.findShownBooks().filterNot { isReady(it) }.mapTo(mutableSetOf()) { it.id }
+    }
+
     /**
      * Keeps the folder on the shelf.
      *
@@ -63,6 +75,11 @@ class ShelfRepository(
      * At the top, books are listed newest first; inside a folder, by title.
      */
     fun observeShelf(location: ShelfLocation = ShelfLocation.Root): Flow<Shelf> =
+        combine(observeStored(location), unreadyBookIds) { shelf, unready ->
+            shelf.copy(unreadyBookIds = unready)
+        }
+
+    private fun observeStored(location: ShelfLocation): Flow<Shelf> =
         when (location) {
             ShelfLocation.Root ->
                 combine(dao.observeFolders(), dao.observeLooseBooks()) { folders, books ->

@@ -21,7 +21,9 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -29,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -88,7 +91,11 @@ fun LibraryScreen(
                 FolderRow(row, foldersPerRow, onOpenFolder)
             }
             items(shelf.books, key = { "book:${it.id}" }) { item ->
-                BookTile(item, Modifier.clickable { onOpenBook(item.id) })
+                BookTile(
+                    item,
+                    isReady = item.id !in shelf.unreadyBookIds,
+                    Modifier.clickable { onOpenBook(item.id) },
+                )
             }
         }
     }
@@ -138,9 +145,12 @@ private fun FolderButton(name: String, onClick: () -> Unit, modifier: Modifier =
 }
 
 @Composable
-private fun BookTile(item: ShelfItem, modifier: Modifier = Modifier) {
+private fun BookTile(item: ShelfItem, isReady: Boolean, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Cover(item, Modifier.fillMaxWidth().aspectRatio(COVER_ASPECT_RATIO))
+        Box(Modifier.fillMaxWidth().aspectRatio(COVER_ASPECT_RATIO)) {
+            Cover(item, Modifier.fillMaxSize())
+            if (!isReady) NotDownloadedMark(Modifier.align(Alignment.BottomEnd).padding(6.dp))
+        }
         Text(
             item.title,
             style = MaterialTheme.typography.bodyMedium,
@@ -151,6 +161,21 @@ private fun BookTile(item: ShelfItem, modifier: Modifier = Modifier) {
             progressLabel(item.totalProgression),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun NotDownloadedMark(modifier: Modifier = Modifier) {
+    Surface(
+        modifier,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = CircleShape,
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_cloud),
+            contentDescription = stringResource(R.string.shelf_not_downloaded),
+            modifier = Modifier.padding(4.dp).size(16.dp),
         )
     }
 }

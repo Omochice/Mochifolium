@@ -31,12 +31,14 @@ data class ShelfFolder(val name: String, val location: ShelfLocation.InFolder)
  *
  * @param title the path of the place, or null at the top.
  * @param name the last part of the path, or null at the top.
+ * @param unreadyBookIds the books that cannot be opened without waiting for their file.
  */
 data class Shelf(
     val title: String?,
     val folders: List<ShelfFolder>,
     val books: List<ShelfItem>,
     val name: String? = null,
+    val unreadyBookIds: Set<Long> = emptySet(),
 ) {
     companion object {
         /** A shelf with nothing on it. */
