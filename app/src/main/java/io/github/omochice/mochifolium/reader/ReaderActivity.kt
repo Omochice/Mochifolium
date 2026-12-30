@@ -18,6 +18,8 @@ import io.github.omochice.mochifolium.MochifoliumApp
 import io.github.omochice.mochifolium.R
 import kotlinx.coroutines.launch
 import org.readium.r2.navigator.Navigator
+import org.readium.r2.navigator.epub.EpubNavigatorFragment
+import org.readium.r2.shared.ExperimentalReadiumApi
 
 /** Shows one book in a Readium navigator, scrolling vertically. */
 class ReaderActivity : FragmentActivity() {
@@ -52,12 +54,22 @@ class ReaderActivity : FragmentActivity() {
         super.onStop()
     }
 
+    @OptIn(ExperimentalReadiumApi::class)
     private fun showNavigator(containerId: Int, spec: NavigatorSpec) {
         supportFragmentManager.fragmentFactory = spec.fragmentFactory
         supportFragmentManager.commitNow {
             add(containerId, spec.fragmentClass, Bundle(), NAVIGATOR_TAG)
         }
         val navigator = supportFragmentManager.findFragmentByTag(NAVIGATOR_TAG) as Navigator
+        if (spec.swipedChapters.isNotEmpty() && navigator is EpubNavigatorFragment) {
+            navigator.addInputListener(
+                ChapterSwipeListener(
+                    navigator,
+                    spec.swipedChapters,
+                    resources.displayMetrics.density,
+                )
+            )
+        }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 navigator.currentLocator.collect(viewModel::onLocatorChanged)
