@@ -18,6 +18,7 @@ androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "
 androidx-test-core = { module = "androidx.test:core", version.ref = "androidx-test-core" }
 androidx-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "androidx-test-ext-junit" }
 androidx-test-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
+dcerpc = { module = "com.rapid7.client:dcerpc", version.ref = "dcerpc" }
 junit = { module = "junit:junit", version.ref = "junit" }
 konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
@@ -26,6 +27,7 @@ readium-navigator = { module = "org.readium.kotlin-toolkit:readium-navigator", v
 readium-shared = { module = "org.readium.kotlin-toolkit:readium-shared", version.ref = "readium" }
 readium-streamer = { module = "org.readium.kotlin-toolkit:readium-streamer", version.ref = "readium" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+smbj = { module = "com.hierynomus:smbj", version.ref = "smbj" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -45,6 +47,7 @@ benchmark = "1.5.0"
 compose-bom = "2026.12.00"
 core-ktx = "1.20.0"
 coroutines = "1.11.0"
+dcerpc = "0.12.13"
 desugar-jdk-libs = "2.1.5"
 detekt = "2.0.0-alpha.8"
 fragment = "1.9.2"
@@ -57,4 +60,5 @@ profileinstaller = "1.4.1"
 readium = "3.4.0"
 robolectric = "4.18.1"
 room = "2.8.5"
+smbj = "0.15.0"
 uiautomator = "2.4.1"
