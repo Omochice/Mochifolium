@@ -53,6 +53,12 @@ class ReaderActivity : FragmentActivity() {
         val fade = GradientProtection(WindowInsetsCompat.Side.TOP, Color.WHITE)
         setContentView(ProtectionLayout(this, listOf(fade)).apply { addView(container) })
 
+        // Not opened right away, because a book kept across a rotation is ready before the window
+        // knows how much the status bar covers.
+        container.post { openBook(container) }
+    }
+
+    private fun openBook(container: View) {
         lifecycleScope.launch {
             val spec = viewModel.open()?.let { navigatorSpecFor(it, container.coveredTopInDp()) }
             if (spec == null) {
