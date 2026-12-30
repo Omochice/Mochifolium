@@ -1,42 +1,16 @@
 package io.github.omochice.mochifolium.data
 
 import android.content.ContentResolver
-import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import android.util.Log
 
-/** Finds the books under a folder granted through the Storage Access Framework. */
-class SafFolderScanner(private val resolver: ContentResolver) {
-    /**
-     * Keeps read access to the folder across restarts.
-     *
-     * @return the folder's display name.
-     * @throws SecurityException when the provider does not grant a persistable permission.
-     */
-    fun takeFolder(treeUri: Uri): String {
-        resolver.takePersistableUriPermission(treeUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        val rootUri =
-            DocumentsContract.buildDocumentUriUsingTree(
-                treeUri,
-                DocumentsContract.getTreeDocumentId(treeUri),
-            )
-        return resolver
-            .query(rootUri, arrayOf(Document.COLUMN_DISPLAY_NAME), null, null, null)
-            ?.use {
-                if (it.moveToFirst()) it.getString(0) else null
-            } ?: treeUri.lastPathSegment.orEmpty()
-    }
-
-    /**
-     * Lists every supported file under the folder, including subfolders.
-     *
-     * @return null when any directory cannot be read, so that a partial result is never taken for
-     *   files having been removed.
-     */
-    fun scan(treeUri: Uri): List<NewBook>? =
-        try {
+/** Reads books granted through the Storage Access Framework. */
+class SafStorage(private val resolver: ContentResolver) : BookStorage {
+    override suspend fun scan(folderUri: String): List<NewBook>? {
+        val treeUri = Uri.parse(folderUri)
+        return try {
             buildList { walk(treeUri, DocumentsContract.getTreeDocumentId(treeUri), "", this) }
         } catch (e: SecurityException) {
             Log.w(TAG, "No access to $treeUri", e)
@@ -48,6 +22,9 @@ class SafFolderScanner(private val resolver: ContentResolver) {
             Log.w(TAG, "Cannot list $treeUri", e)
             null
         }
+    }
+
+    override suspend fun locate(book: BookEntity): String = book.uri
 
     // One query per directory, because DocumentFile.listFiles() queries again for every file.
     private fun walk(treeUri: Uri, documentId: String, dir: String, into: MutableList<NewBook>) {
@@ -81,7 +58,7 @@ class SafFolderScanner(private val resolver: ContentResolver) {
     private class UnreadableDirectoryException(uri: Uri) : Exception("No cursor for $uri")
 
     private companion object {
-        const val TAG = "SafFolderScanner"
+        const val TAG = "SafStorage"
         val PROJECTION =
             arrayOf(
                 Document.COLUMN_DOCUMENT_ID,

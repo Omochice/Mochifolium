@@ -84,7 +84,7 @@ class LibraryViewModel(
     fun addFolder(treeUri: Uri) {
         viewModelScope.launch(ioDispatcher) {
             try {
-                folderSync.add(treeUri)
+                folderSync.add(treeUri.toString(), importer.takeFolder(treeUri))
             } catch (e: SecurityException) {
                 Log.w(TAG, "Cannot keep access to $treeUri", e)
                 return@launch
