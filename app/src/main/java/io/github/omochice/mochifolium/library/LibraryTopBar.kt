@@ -39,8 +39,7 @@ import io.github.omochice.mochifolium.data.Shelf
 fun LibraryTopBar(
     shelf: Shelf,
     onGoUp: () -> Unit,
-    onAddBook: () -> Unit,
-    onAddFolder: () -> Unit,
+    add: AddActions,
     modifier: Modifier = Modifier,
 ) {
     val name = shelf.name
@@ -57,7 +56,7 @@ fun LibraryTopBar(
                 }
             }
         },
-        actions = { AddMenu(onAddBook, onAddFolder) },
+        actions = { AddMenu(add) },
     )
 }
 
@@ -101,7 +100,7 @@ private fun PlaceTitle(name: String, path: String?) {
 }
 
 @Composable
-private fun AddMenu(onAddBook: () -> Unit, onAddFolder: () -> Unit) {
+private fun AddMenu(add: AddActions) {
     var isOpen by remember { mutableStateOf(false) }
     Box {
         FilledTonalIconButton(onClick = { isOpen = true }) {
@@ -115,14 +114,21 @@ private fun AddMenu(onAddBook: () -> Unit, onAddFolder: () -> Unit) {
                 text = { Text(stringResource(R.string.shelf_add_book)) },
                 onClick = {
                     isOpen = false
-                    onAddBook()
+                    add.addBook()
                 },
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.shelf_add_folder)) },
                 onClick = {
                     isOpen = false
-                    onAddFolder()
+                    add.addFolder()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.shelf_add_network_folder)) },
+                onClick = {
+                    isOpen = false
+                    add.addNetworkFolder()
                 },
             )
         }

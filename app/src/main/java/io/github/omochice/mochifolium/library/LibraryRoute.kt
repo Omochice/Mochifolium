@@ -8,6 +8,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.omochice.mochifolium.data.SUPPORTED_MEDIA_TYPES
 import io.github.omochice.mochifolium.data.ShelfLocation
@@ -17,6 +18,7 @@ import io.github.omochice.mochifolium.data.ShelfLocation
 fun LibraryRoute(
     viewModel: LibraryViewModel,
     onOpenBook: (Long) -> Unit,
+    onAddNetworkFolder: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val shelf by viewModel.shelf.collectAsStateWithLifecycle()
@@ -30,6 +32,11 @@ fun LibraryRoute(
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
             uri?.let(viewModel::addFolder)
         }
+    // A book on a server gets its cover once it has been downloaded for reading.
+    LifecycleResumeEffect(viewModel) {
+        viewModel.updateCovers()
+        onPauseOrDispose {}
+    }
     BackHandler(enabled = location != ShelfLocation.Root) { viewModel.goUp() }
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -37,8 +44,12 @@ fun LibraryRoute(
             LibraryTopBar(
                 shelf = shelf,
                 onGoUp = viewModel::goUp,
-                onAddBook = { pickDocument.launch(SUPPORTED_MEDIA_TYPES.toTypedArray()) },
-                onAddFolder = { pickFolder.launch(null) },
+                add =
+                    AddActions(
+                        addBook = { pickDocument.launch(SUPPORTED_MEDIA_TYPES.toTypedArray()) },
+                        addFolder = { pickFolder.launch(null) },
+                        addNetworkFolder = onAddNetworkFolder,
+                    ),
             )
         },
         bottomBar = {

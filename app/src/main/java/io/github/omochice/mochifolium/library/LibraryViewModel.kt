@@ -56,10 +56,15 @@ class LibraryViewModel(
     init {
         // Files may have changed while the app was closed, and new books need covers.
         viewModelScope.launch(ioDispatcher) {
-            folderSync.syncAll()
             repository.syncPickedBooks { importer.exists(Uri.parse(it)) }
+            folderSync.syncAll()
             fillMissingCovers()
         }
+    }
+
+    /** Stores the covers of the books that have become ready. */
+    fun updateCovers() {
+        viewModelScope.launch(ioDispatcher) { fillMissingCovers() }
     }
 
     /** Shows the shelf at [target]. */

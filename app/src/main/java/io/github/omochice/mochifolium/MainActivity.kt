@@ -1,5 +1,6 @@
 package io.github.omochice.mochifolium
 
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
@@ -13,6 +14,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.omochice.mochifolium.data.SafBookImporter
 import io.github.omochice.mochifolium.library.LibraryRoute
 import io.github.omochice.mochifolium.library.LibraryViewModel
+import io.github.omochice.mochifolium.network.NetworkFolderActivity
 import io.github.omochice.mochifolium.reader.ReaderActivity
 import io.github.omochice.mochifolium.theme.LeafTheme
 
@@ -48,6 +50,9 @@ class MainActivity : ComponentActivity() {
                 LibraryRoute(
                     viewModel,
                     onOpenBook = { id -> startActivity(ReaderActivity.intent(this, id)) },
+                    onAddNetworkFolder = {
+                        startActivity(Intent(this, NetworkFolderActivity::class.java))
+                    },
                 )
             }
         }

@@ -27,6 +27,10 @@ class SmbServers(private val dao: ServerDao, private val passwords: PasswordStor
         return SmbLogin(server.address, server.user, password)
     }
 
+    /** @return the login kept for the user of the server, or null when there is none. */
+    suspend fun findLogin(address: String, user: String): SmbLogin? =
+        dao.findServerByLogin(address, user)?.let { findLogin(it.id) }
+
     /** @return the servers, the one added last first. */
     suspend fun findServers(): List<ServerEntity> = dao.findServers()
 }

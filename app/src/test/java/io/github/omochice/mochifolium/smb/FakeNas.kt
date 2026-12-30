@@ -9,8 +9,14 @@ internal class FakeNas : SmbConnector {
     var files: Map<String, String> = emptyMap()
     var isAway = false
 
+    /** The only password it accepts, or null to accept any. */
+    var password: String? = null
+
     override suspend fun <T> connect(login: SmbLogin, block: suspend (SmbSession) -> T): T {
         if (isAway) throw IOException("No route to host")
+        if (login.password != (password ?: login.password)) {
+            throw SmbLoginException(IOException("Wrong password"))
+        }
         return block(Session())
     }
 
