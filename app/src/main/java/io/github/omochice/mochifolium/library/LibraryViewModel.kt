@@ -7,7 +7,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.omochice.mochifolium.data.BookRepository
 import io.github.omochice.mochifolium.data.FolderSync
 import io.github.omochice.mochifolium.data.SafBookImporter
-import io.github.omochice.mochifolium.data.SafFolderScanner
+import io.github.omochice.mochifolium.data.SafStorage
 import io.github.omochice.mochifolium.data.Shelf
 import io.github.omochice.mochifolium.data.ShelfItem
 import io.github.omochice.mochifolium.data.ShelfLocation
@@ -33,7 +33,7 @@ class LibraryViewModel(
     private val repository: BookRepository,
     shelfRepository: ShelfRepository,
     private val importer: SafBookImporter,
-    private val folderScanner: SafFolderScanner,
+    private val safStorage: SafStorage,
     private val folderSync: FolderSync,
     private val fillMissingCovers: suspend () -> Unit,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -86,7 +86,7 @@ class LibraryViewModel(
     fun addFolder(treeUri: Uri) {
         viewModelScope.launch(ioDispatcher) {
             try {
-                folderSync.add(treeUri.toString(), folderScanner.takeFolder(treeUri))
+                folderSync.add(treeUri.toString(), safStorage.takeFolder(treeUri))
             } catch (e: SecurityException) {
                 Log.w(TAG, "Cannot keep access to $treeUri", e)
                 return@launch

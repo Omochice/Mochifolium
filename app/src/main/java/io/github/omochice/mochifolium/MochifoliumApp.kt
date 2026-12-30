@@ -7,7 +7,7 @@ import io.github.omochice.mochifolium.cover.CoverCache
 import io.github.omochice.mochifolium.data.AppDatabase
 import io.github.omochice.mochifolium.data.BookRepository
 import io.github.omochice.mochifolium.data.FolderSync
-import io.github.omochice.mochifolium.data.SafFolderScanner
+import io.github.omochice.mochifolium.data.SafStorage
 import io.github.omochice.mochifolium.data.ShelfRepository
 import io.github.omochice.mochifolium.readium.BookSource
 import java.io.File
@@ -27,7 +27,7 @@ class MochifoliumApp : Application() {
     }
 
     val folderSync: FolderSync by lazy {
-        FolderSync(shelfRepository, SafFolderScanner(contentResolver))
+        FolderSync(shelfRepository, SafStorage(contentResolver))
     }
 
     val bookSource: BookSource by lazy { BookSource(this) }

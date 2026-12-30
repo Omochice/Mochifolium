@@ -7,8 +7,8 @@ import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import android.util.Log
 
-/** Finds the books under a folder granted through the Storage Access Framework. */
-class SafFolderScanner(private val resolver: ContentResolver) : BookStorage {
+/** Reads books granted through the Storage Access Framework. */
+class SafStorage(private val resolver: ContentResolver) : BookStorage {
     /**
      * Keeps read access to the folder across restarts.
      *
@@ -77,7 +77,7 @@ class SafFolderScanner(private val resolver: ContentResolver) : BookStorage {
     private class UnreadableDirectoryException(uri: Uri) : Exception("No cursor for $uri")
 
     private companion object {
-        const val TAG = "SafFolderScanner"
+        const val TAG = "SafStorage"
         val PROJECTION =
             arrayOf(
                 Document.COLUMN_DOCUMENT_ID,

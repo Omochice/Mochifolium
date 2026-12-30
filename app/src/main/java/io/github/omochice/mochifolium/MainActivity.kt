@@ -11,7 +11,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.omochice.mochifolium.data.SafBookImporter
-import io.github.omochice.mochifolium.data.SafFolderScanner
+import io.github.omochice.mochifolium.data.SafStorage
 import io.github.omochice.mochifolium.library.LibraryRoute
 import io.github.omochice.mochifolium.library.LibraryViewModel
 import io.github.omochice.mochifolium.reader.ReaderActivity
@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
         val app = application as MochifoliumApp
         val importer = SafBookImporter(contentResolver)
-        val folderScanner = SafFolderScanner(contentResolver)
+        val safStorage = SafStorage(contentResolver)
         setContent {
             val viewModel: LibraryViewModel =
                 viewModel(
@@ -40,7 +40,7 @@ class MainActivity : ComponentActivity() {
                                     app.repository,
                                     app.shelfRepository,
                                     importer,
-                                    folderScanner,
+                                    safStorage,
                                     app.folderSync,
                                     app.coverCache::fillMissing,
                                 )

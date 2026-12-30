@@ -27,7 +27,7 @@ class FolderSyncTest {
             .allowMainThreadQueries()
             .build()
     private val shelf = ShelfRepository(database.shelfDao(), BookRepository(database.bookDao()))
-    private val folderSync = FolderSync(shelf, SafFolderScanner(context.contentResolver))
+    private val folderSync = FolderSync(shelf, SafStorage(context.contentResolver))
     private var answer: () -> Cursor? = { null }
 
     @Before
