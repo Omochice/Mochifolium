@@ -9,8 +9,7 @@ android {
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        // Profiles can be collected without root only from API 28.
-        minSdk = 28
+        minSdk = 29
         targetSdk = 37
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
