@@ -4,9 +4,11 @@ import android.content.Context
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.FakeStorage
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -33,6 +35,21 @@ class SafBookImporterTest {
     fun `a document that may no longer be read does not exist`() {
         // Deleting a document takes the permission for it away.
         assertFalse(existsWhen { throw SecurityException("Revoked") })
+    }
+
+    @Test
+    fun `a picked folder is named as its storage names it and stays readable`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        FakeStorage(onQuery = { documents("Comics") }).install(context, AUTHORITY)
+        val treeUri = DocumentsContract.buildTreeDocumentUri(AUTHORITY, "comics")
+
+        val name = SafBookImporter(context.contentResolver).takeFolder(treeUri)
+
+        assertEquals("Comics", name)
+        assertEquals(
+            listOf(treeUri),
+            context.contentResolver.persistedUriPermissions.map { it.uri },
+        )
     }
 
     private fun existsWhen(answer: () -> Cursor?): Boolean {
