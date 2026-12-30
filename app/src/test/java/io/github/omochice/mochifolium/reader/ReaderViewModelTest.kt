@@ -1,22 +1,36 @@
 package io.github.omochice.mochifolium.reader
 
 import android.content.Context
+import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.FakeStorage
 import io.github.omochice.mochifolium.data.AppDatabase
+import io.github.omochice.mochifolium.data.BookEntity
 import io.github.omochice.mochifolium.data.BookRepository
 import io.github.omochice.mochifolium.data.BookSourceType
+import io.github.omochice.mochifolium.data.BookStorage
 import io.github.omochice.mochifolium.data.NewBook
 import io.github.omochice.mochifolium.data.SafStorage
 import io.github.omochice.mochifolium.readium.BookSource
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -27,6 +41,7 @@ import org.readium.r2.shared.util.mediatype.MediaType
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class ReaderViewModelTest {
@@ -39,8 +54,14 @@ class ReaderViewModelTest {
             .build()
     private val repository = BookRepository(database.bookDao())
 
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+    }
+
     @After
     fun tearDown() {
+        Dispatchers.resetMain()
         database.close()
     }
 
@@ -65,8 +86,55 @@ class ReaderViewModelTest {
 
         viewModel.onLocatorChanged(startOf("chapter2.xhtml"))
 
-        assertEquals(startOf("chapter2.xhtml"), viewModel.open()?.initialLocator)
+        assertEquals(startOf("chapter2.xhtml"), openedBy(viewModel).initialLocator)
     }
+
+    @Test
+    fun `a download goes on and is not started again after a rotation`() = runTest {
+        val storage = SlowStorage()
+        val viewModel = viewModelReadingFrom(storage)
+        val beforeRotation = launch { viewModel.open() }
+        storage.started.join()
+        beforeRotation.cancel()
+
+        val afterRotation = async { viewModel.open() }
+        storage.file.complete(folder.newFile("book.epub").also(::writeEpub))
+
+        assertTrue(afterRotation.await() is OpenedBook)
+        assertEquals(1, storage.downloads)
+    }
+
+    @Test
+    fun `a download is shown until it is over`() = runTest {
+        val storage = SlowStorage()
+        val viewModel = viewModelReadingFrom(storage)
+        assertNull(viewModel.download.value)
+
+        val opening = launch { viewModel.open() }
+        val report = storage.started.await()
+        assertEquals(Download("book"), viewModel.download.value)
+        report(0.5f)
+        report(0.25f)
+        assertEquals(Download("book", 0.5f), viewModel.download.value)
+
+        storage.file.complete(folder.newFile("book.epub").also(::writeEpub))
+        opening.join()
+        assertNull(viewModel.download.value)
+    }
+
+    @Test
+    fun `a book that could not be downloaded is told from a broken one`() = runTest {
+        val away = SlowStorage().apply { file.complete(null) }
+        val broken = SlowStorage().apply { file.complete(folder.newFile("empty.epub")) }
+
+        assertEquals(OpenFailure.NOT_DOWNLOADED, viewModelReadingFrom(away).open())
+        assertEquals(OpenFailure.UNREADABLE, viewModelReadingFrom(broken).open())
+    }
+
+    private suspend fun viewModelReadingFrom(storage: BookStorage) =
+        ReaderViewModel(repository.addBook(epubBook()), repository, BookSource(context) { storage })
+
+    private suspend fun openedBy(viewModel: ReaderViewModel) = viewModel.open() as OpenedBook
 
     private fun epubBook() =
         NewBook(
@@ -124,5 +192,27 @@ class ReaderViewModelTest {
                         .trimIndent(),
                 "chapter1.xhtml" to "<html xmlns=\"http://www.w3.org/1999/xhtml\"><body/></html>",
             )
+    }
+}
+
+/** Has one book, which arrives when the test says so. */
+private class SlowStorage : BookStorage {
+    /** Completed with what the download reports its progress to. */
+    val started = CompletableDeferred<(Float) -> Unit>()
+
+    /** To be completed with the downloaded file, or null for a failed download. */
+    val file = CompletableDeferred<File?>()
+    var downloads = 0
+        private set
+
+    override suspend fun scan(folderUri: String): List<NewBook>? = null
+
+    override suspend fun isReady(book: BookEntity): Boolean =
+        started.isCompleted && file.await() != null
+
+    override suspend fun locate(book: BookEntity, onProgress: (Float) -> Unit): String? {
+        downloads++
+        started.complete(onProgress)
+        return file.await()?.let { Uri.fromFile(it).toString() }
     }
 }
