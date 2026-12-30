@@ -23,7 +23,8 @@ private val DARK_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // SystemBarStyle.auto would lay a translucent band behind the navigation buttons.
+        // SystemBarStyle.auto also follows the dark mode, but since Android 10 it makes the system
+        // draw a translucent band behind the navigation buttons, which would cover the shelf.
         val barStyle =
             if (isSystemDark()) SystemBarStyle.dark(Color.TRANSPARENT)
             else SystemBarStyle.light(Color.TRANSPARENT, DARK_SCRIM)
