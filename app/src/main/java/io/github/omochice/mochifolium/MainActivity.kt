@@ -38,7 +38,6 @@ class MainActivity : ComponentActivity() {
                                     app.repository,
                                     app.shelfRepository,
                                     importer,
-                                    app.safStorage,
                                     app.folderSync,
                                     app.coverCache::fillMissing,
                                 )

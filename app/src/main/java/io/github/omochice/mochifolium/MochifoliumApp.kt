@@ -27,7 +27,7 @@ class MochifoliumApp : Application() {
         ShelfRepository(database.shelfDao(), repository)
     }
 
-    val safStorage: SafStorage by lazy { SafStorage(contentResolver) }
+    private val safStorage: SafStorage by lazy { SafStorage(contentResolver) }
 
     val folderSync: FolderSync by lazy {
         FolderSync(shelfRepository, safStorage)

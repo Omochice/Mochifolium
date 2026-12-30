@@ -1,7 +1,6 @@
 package io.github.omochice.mochifolium.data
 
 import android.content.ContentResolver
-import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
@@ -9,26 +8,6 @@ import android.util.Log
 
 /** Reads books granted through the Storage Access Framework. */
 class SafStorage(private val resolver: ContentResolver) : BookStorage {
-    /**
-     * Keeps read access to the folder across restarts.
-     *
-     * @return the folder's display name.
-     * @throws SecurityException when the provider does not grant a persistable permission.
-     */
-    fun takeFolder(treeUri: Uri): String {
-        resolver.takePersistableUriPermission(treeUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        val rootUri =
-            DocumentsContract.buildDocumentUriUsingTree(
-                treeUri,
-                DocumentsContract.getTreeDocumentId(treeUri),
-            )
-        return resolver
-            .query(rootUri, arrayOf(Document.COLUMN_DISPLAY_NAME), null, null, null)
-            ?.use {
-                if (it.moveToFirst()) it.getString(0) else null
-            } ?: treeUri.lastPathSegment.orEmpty()
-    }
-
     override suspend fun scan(folderUri: String): List<NewBook>? {
         val treeUri = Uri.parse(folderUri)
         return try {
