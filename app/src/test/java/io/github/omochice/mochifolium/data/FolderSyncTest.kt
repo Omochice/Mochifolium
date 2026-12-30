@@ -3,7 +3,6 @@ package io.github.omochice.mochifolium.data
 import android.content.Context
 import android.database.Cursor
 import android.database.MatrixCursor
-import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import androidx.room.Room
@@ -45,7 +44,7 @@ class FolderSyncTest {
     fun `an added folder shows the books found in it`() = runTest {
         answer = { documents("vol1") }
 
-        folderSync.add(TREE_URI)
+        folderSync.add(TREE_URI, "Comics")
 
         assertEquals(listOf("vol1"), shownInFolder())
     }
@@ -53,7 +52,7 @@ class FolderSyncTest {
     @Test
     fun `a later scan shows new books and hides those that are gone`() = runTest {
         answer = { documents("vol1") }
-        folderSync.add(TREE_URI)
+        folderSync.add(TREE_URI, "Comics")
 
         answer = { documents("vol2") }
         folderSync.syncAll()
@@ -64,7 +63,7 @@ class FolderSyncTest {
     @Test
     fun `a folder that cannot be read keeps its books`() = runTest {
         answer = { documents("vol1") }
-        folderSync.add(TREE_URI)
+        folderSync.add(TREE_URI, "Comics")
 
         answer = { null }
         folderSync.syncAll()
@@ -89,6 +88,6 @@ class FolderSyncTest {
 
     private companion object {
         const val AUTHORITY = "storage.fake"
-        val TREE_URI: Uri = DocumentsContract.buildTreeDocumentUri(AUTHORITY, "comics")
+        val TREE_URI = DocumentsContract.buildTreeDocumentUri(AUTHORITY, "comics").toString()
     }
 }

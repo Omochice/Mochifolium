@@ -8,7 +8,7 @@ import android.provider.DocumentsContract.Document
 import android.util.Log
 
 /** Finds the books under a folder granted through the Storage Access Framework. */
-class SafFolderScanner(private val resolver: ContentResolver) {
+class SafFolderScanner(private val resolver: ContentResolver) : BookStorage {
     /**
      * Keeps read access to the folder across restarts.
      *
@@ -29,14 +29,9 @@ class SafFolderScanner(private val resolver: ContentResolver) {
             } ?: treeUri.lastPathSegment.orEmpty()
     }
 
-    /**
-     * Lists every supported file under the folder, including subfolders.
-     *
-     * @return null when any directory cannot be read, so that a partial result is never taken for
-     *   files having been removed.
-     */
-    fun scan(treeUri: Uri): List<NewBook>? =
-        try {
+    override suspend fun scan(folderUri: String): List<NewBook>? {
+        val treeUri = Uri.parse(folderUri)
+        return try {
             buildList { walk(treeUri, DocumentsContract.getTreeDocumentId(treeUri), "", this) }
         } catch (e: SecurityException) {
             Log.w(TAG, "No access to $treeUri", e)
@@ -48,6 +43,7 @@ class SafFolderScanner(private val resolver: ContentResolver) {
             Log.w(TAG, "Cannot list $treeUri", e)
             null
         }
+    }
 
     // One query per directory, because DocumentFile.listFiles() queries again for every file.
     private fun walk(treeUri: Uri, documentId: String, dir: String, into: MutableList<NewBook>) {
