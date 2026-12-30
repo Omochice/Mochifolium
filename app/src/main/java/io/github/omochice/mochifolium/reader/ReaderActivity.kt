@@ -2,10 +2,13 @@ package io.github.omochice.mochifolium.reader
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.Toast
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.commitNow
@@ -34,7 +37,14 @@ class ReaderActivity : FragmentActivity() {
         // after an asynchronous open, so restoring it here would crash.
         // The reading position lives in the database, so nothing is lost by recreating it.
         super.onCreate(null)
-        val container = FrameLayout(this).apply { id = View.generateViewId() }
+        val barStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+        val container =
+            FrameLayout(this).apply {
+                id = View.generateViewId()
+                setBackgroundColor(Color.BLACK)
+                padForSystemBars()
+            }
         setContentView(container)
 
         lifecycleScope.launch {
