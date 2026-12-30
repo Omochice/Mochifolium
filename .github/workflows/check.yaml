@@ -192,40 +192,6 @@ jobs:
           archive: false
           path: ${{ runner.temp }}/app-debug-${{ github.sha }}.apk
           retention-days: 7
-  comment-apk-link:
-    timeout-minutes: 5
-    name: Comment debug APK link
-    needs: build-apk
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    permissions:
-      pull-requests: write
-    steps:
-      - name: Post or update the debug APK comment
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          ARTIFACT_URL: ${{ needs.build-apk.outputs.artifact-url }}
-        run: |
-          set -euo pipefail
-          MARKER='<!-- debug-apk-link -->'
-          BODY="${MARKER}
-          ### Debug APK
-
-          [Download the debug APK](${ARTIFACT_URL}) built from ${HEAD_SHA}.
-
-          The link requires signing in to GitHub and expires 7 days after the build."
-
-          COMMENT_IDS=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
-            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"${MARKER}\"))) | .id")
-          COMMENT_ID=${COMMENT_IDS%%$'\n'*}
-
-          if [[ -n "$COMMENT_ID" ]]; then
-            gh api --method PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${COMMENT_ID}" -f body="$BODY" >/dev/null
-          else
-            gh api --method POST "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" -f body="$BODY" >/dev/null
-          fi
   export-design:
     timeout-minutes: 10
     name: Export design preview
@@ -262,30 +228,45 @@ jobs:
           archive: false
           path: ${{ runner.temp }}/design-${{ github.sha }}.html
           retention-days: 7
-  comment-design-preview:
+  comment-artifacts:
     timeout-minutes: 5
-    name: Comment design preview link
-    needs: export-design
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    name: Comment artifact links
+    needs:
+      # keep-sorted start
+      - build-apk
+      - export-design
+      # keep-sorted end
+    # Either job is skipped when its files did not change, which would skip this one as well.
+    if: >-
+      !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (needs.build-apk.outputs.artifact-url || needs.export-design.outputs.artifact-url)
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
     steps:
-      - name: Post or update the design preview comment
+      - name: Post or update the artifact comment
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          ARTIFACT_URL: ${{ needs.export-design.outputs.artifact-url }}
+          APK_URL: ${{ needs.build-apk.outputs.artifact-url }}
+          DESIGN_URL: ${{ needs.export-design.outputs.artifact-url }}
         run: |
           set -euo pipefail
-          MARKER='<!-- design-preview-link -->'
+          MARKER='<!-- artifact-links -->'
+          LINKS=''
+          if [[ -n "$APK_URL" ]]; then
+            LINKS+="- [Install the app](${APK_URL}) (debug APK)"$'\n'
+          fi
+          if [[ -n "$DESIGN_URL" ]]; then
+            LINKS+="- [See the design](${DESIGN_URL}) (\`doc/design.fig\` as a web page)"$'\n'
+          fi
           BODY="${MARKER}
-          ### Design preview
+          ### Try this pull request
 
-          [Open the design preview](${ARTIFACT_URL}) built from ${HEAD_SHA}.
+          ${LINKS}
+          Built from ${HEAD_SHA}.
 
-          The link requires signing in to GitHub and expires 7 days after the build."
+          The links require signing in to GitHub and expire 7 days after the build."
 
           COMMENT_IDS=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/comments" \
             --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"${MARKER}\"))) | .id")
@@ -354,8 +335,7 @@ jobs:
       - check-android
       - check-dev-shell
       - check-fixup
-      - comment-apk-link
-      - comment-design-preview
+      - comment-artifacts
       - export-design
       - flake-check
       - test-android
