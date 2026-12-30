@@ -37,12 +37,14 @@ class ReaderActivity : FragmentActivity() {
         // after an asynchronous open, so restoring it here would crash.
         // The reading position lives in the database, so nothing is lost by recreating it.
         super.onCreate(null)
-        val barStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        // Not the automatic style, because the page stays white in dark mode.
+        // The second colour shows only before Android 8, where the navigation buttons are white.
+        val barStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.BLACK)
         enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
         val container =
             FrameLayout(this).apply {
                 id = View.generateViewId()
-                setBackgroundColor(Color.BLACK)
+                setBackgroundColor(Color.WHITE)
                 padForSystemBars()
             }
         setContentView(container)
