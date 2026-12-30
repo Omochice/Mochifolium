@@ -7,10 +7,17 @@ import io.github.omochice.mochifolium.cover.CoverCache
 import io.github.omochice.mochifolium.data.AppDatabase
 import io.github.omochice.mochifolium.data.BookRepository
 import io.github.omochice.mochifolium.data.BookSourceType
+import io.github.omochice.mochifolium.data.BookStorage
 import io.github.omochice.mochifolium.data.FolderSync
 import io.github.omochice.mochifolium.data.SafStorage
 import io.github.omochice.mochifolium.data.ShelfRepository
 import io.github.omochice.mochifolium.readium.BookSource
+import io.github.omochice.mochifolium.smb.BookCopies
+import io.github.omochice.mochifolium.smb.PasswordStore
+import io.github.omochice.mochifolium.smb.SmbConnector
+import io.github.omochice.mochifolium.smb.SmbServers
+import io.github.omochice.mochifolium.smb.SmbStorage
+import io.github.omochice.mochifolium.smb.SmbjConnector
 import java.io.File
 
 /** Holds the process-wide singletons; no DI framework is used because there are only a few. */
@@ -29,26 +36,43 @@ class MochifoliumApp : Application() {
 
     private val safStorage: SafStorage by lazy { SafStorage(contentResolver) }
 
-    val folderSync: FolderSync by lazy {
-        FolderSync(shelfRepository, safStorage)
+    val smbConnector: SmbConnector by lazy { SmbjConnector() }
+
+    // Neither the passwords nor the copies belong in a backup, unlike the rest of the files.
+    val smbServers: SmbServers by lazy {
+        SmbServers(database.serverDao(), PasswordStore(File(noBackupFilesDir, "passwords")))
     }
 
-    val bookSource: BookSource by lazy {
-        BookSource(this) { type ->
-            when (type) {
-                BookSourceType.LOCAL_SAF -> safStorage
-            }
-        }
+    private val smbStorage: SmbStorage by lazy {
+        SmbStorage(
+            smbServers,
+            smbConnector,
+            BookCopies(File(noBackupFilesDir, "books"), COPIES_LIMIT_BYTES),
+        )
     }
+
+    val folderSync: FolderSync by lazy { FolderSync(shelfRepository, ::storageOf) }
+
+    val bookSource: BookSource by lazy { BookSource(this, ::storageOf) }
 
     // Kept under filesDir rather than cacheDir because the database stores these paths.
     // The system may clear cacheDir at any time, which would leave the shelf pointing at nothing.
     val coverCache: CoverCache by lazy {
-        CoverCache(File(filesDir, "covers"), repository) { bookSource.cover(it, COVER_SIZE) }
+        CoverCache(File(filesDir, "covers"), repository, bookSource::isReady) {
+            bookSource.cover(it, COVER_SIZE)
+        }
     }
+
+    private fun storageOf(type: BookSourceType): BookStorage =
+        when (type) {
+            BookSourceType.LOCAL_SAF -> safStorage
+            BookSourceType.SMB -> smbStorage
+        }
 
     private companion object {
         /** About twice the shelf tile size, so covers stay sharp on high-density screens. */
         val COVER_SIZE = Size(480, 720)
+
+        const val COPIES_LIMIT_BYTES = 5L * 1024 * 1024 * 1024
     }
 }
