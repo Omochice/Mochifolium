@@ -1,5 +1,8 @@
 package io.github.omochice.mochifolium.reader
 
+import android.graphics.PointF
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
 import org.readium.r2.navigator.input.DragEvent
 import org.readium.r2.navigator.input.InputListener
@@ -7,7 +10,7 @@ import org.readium.r2.navigator.preferences.ReadingProgression
 import org.readium.r2.shared.ExperimentalReadiumApi
 import org.readium.r2.shared.publication.Link
 
-/** Turns to the start of the next or previous chapter after a sideways swipe. */
+/** Turns to the start of the next or previous chapter after a sideways swipe over the text. */
 @OptIn(ExperimentalReadiumApi::class)
 internal class ChapterSwipeListener(
     private val navigator: EpubNavigatorFragment,
@@ -22,10 +25,17 @@ internal class ChapterSwipeListener(
                     isRightToLeft =
                         navigator.settings.value.readingProgression == ReadingProgression.RTL,
                 )
-                ?.let(::turn)
+                ?.let { turnUnlessOverWideContent(it, event.start) }
         }
         // Claiming the drag would keep the page from scrolling.
         return false
+    }
+
+    private fun turnUnlessOverWideContent(turn: ChapterTurn, start: PointF) {
+        navigator.lifecycleScope.launch {
+            val startInDp = PointF(start.x / density, start.y / density)
+            if (!navigator.scrollsSidewaysAt(startInDp)) turn(turn)
+        }
     }
 
     private fun turn(turn: ChapterTurn) {
