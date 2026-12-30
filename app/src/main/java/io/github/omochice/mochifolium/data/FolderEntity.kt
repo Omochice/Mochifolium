@@ -1,5 +1,6 @@
 package io.github.omochice.mochifolium.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -8,9 +9,11 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "folders", indices = [Index(value = ["uri"], unique = true)])
 data class FolderEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    /** The tree URI granted through the Storage Access Framework. */
+    /** Understood only by the storage that holds the folder. */
     val uri: String,
     val name: String,
     /** Epoch milliseconds. */
     val addedAt: Long,
+    @ColumnInfo(defaultValue = "LOCAL_SAF")
+    val sourceType: BookSourceType = BookSourceType.LOCAL_SAF,
 )

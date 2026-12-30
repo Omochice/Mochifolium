@@ -22,9 +22,13 @@ interface ShelfDao {
     suspend fun findBooksInFolder(folderId: Long): List<BookEntity>
 
     @Query(
-        "UPDATE books SET relativeDir = :relativeDir, title = :title, isMissing = 0 WHERE id = :bookId"
+        """
+        UPDATE books
+        SET relativeDir = :relativeDir, title = :title, revision = :revision, isMissing = 0
+        WHERE id = :bookId
+        """
     )
-    suspend fun updateFoundBook(bookId: Long, relativeDir: String, title: String)
+    suspend fun updateFoundBook(bookId: Long, relativeDir: String, title: String, revision: String?)
 
     @Query("UPDATE books SET isMissing = 1 WHERE id = :bookId")
     suspend fun markMissing(bookId: Long)

@@ -42,10 +42,19 @@ data class BookEntity(
      * was briefly unreachable or a file that was put back.
      */
     @ColumnInfo(defaultValue = "0") val isMissing: Boolean = false,
+    /**
+     * Changes whenever the content of the file does, or null when the storage cannot tell.
+     *
+     * It has no meaning beyond being equal or not.
+     */
+    @ColumnInfo(defaultValue = "NULL") val revision: String? = null,
 )
 
 /** Where a book's file is read from. */
 enum class BookSourceType {
     /** A document granted through the Storage Access Framework with a persistable permission. */
-    LOCAL_SAF
+    LOCAL_SAF,
+
+    /** A file in a shared folder of a server, reached through SMB. */
+    SMB,
 }

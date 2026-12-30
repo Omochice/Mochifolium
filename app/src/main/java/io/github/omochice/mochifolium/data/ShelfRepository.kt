@@ -18,8 +18,15 @@ class ShelfRepository(
      *
      * @return the id of the added folder, or of the stored one with the same URI.
      */
-    suspend fun addFolder(uri: String, name: String): Long {
-        val id = dao.insertFolder(FolderEntity(uri = uri, name = name, addedAt = clock()))
+    suspend fun addFolder(
+        uri: String,
+        name: String,
+        sourceType: BookSourceType = BookSourceType.LOCAL_SAF,
+    ): Long {
+        val id =
+            dao.insertFolder(
+                FolderEntity(uri = uri, name = name, addedAt = clock(), sourceType = sourceType)
+            )
         return if (id == NOT_INSERTED) checkNotNull(dao.findFolderByUri(uri)).id else id
     }
 
@@ -41,7 +48,7 @@ class ShelfRepository(
             if (current == null) {
                 books.addBook(book, folderId)
             } else {
-                dao.updateFoundBook(current.id, book.relativeDir, book.title)
+                dao.updateFoundBook(current.id, book.relativeDir, book.title, book.revision)
             }
         }
         val foundUris = found.mapTo(mutableSetOf()) { it.uri }
