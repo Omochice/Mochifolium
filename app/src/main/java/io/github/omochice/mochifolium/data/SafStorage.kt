@@ -45,6 +45,8 @@ class SafStorage(private val resolver: ContentResolver) : BookStorage {
         }
     }
 
+    override suspend fun locate(book: BookEntity): String = book.uri
+
     // One query per directory, because DocumentFile.listFiles() queries again for every file.
     private fun walk(treeUri: Uri, documentId: String, dir: String, into: MutableList<NewBook>) {
         val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, documentId)

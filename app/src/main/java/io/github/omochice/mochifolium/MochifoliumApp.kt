@@ -6,6 +6,7 @@ import androidx.room.Room
 import io.github.omochice.mochifolium.cover.CoverCache
 import io.github.omochice.mochifolium.data.AppDatabase
 import io.github.omochice.mochifolium.data.BookRepository
+import io.github.omochice.mochifolium.data.BookSourceType
 import io.github.omochice.mochifolium.data.FolderSync
 import io.github.omochice.mochifolium.data.SafStorage
 import io.github.omochice.mochifolium.data.ShelfRepository
@@ -26,11 +27,19 @@ class MochifoliumApp : Application() {
         ShelfRepository(database.shelfDao(), repository)
     }
 
+    val safStorage: SafStorage by lazy { SafStorage(contentResolver) }
+
     val folderSync: FolderSync by lazy {
-        FolderSync(shelfRepository, SafStorage(contentResolver))
+        FolderSync(shelfRepository, safStorage)
     }
 
-    val bookSource: BookSource by lazy { BookSource(this) }
+    val bookSource: BookSource by lazy {
+        BookSource(this) { type ->
+            when (type) {
+                BookSourceType.LOCAL_SAF -> safStorage
+            }
+        }
+    }
 
     // Kept under filesDir rather than cacheDir because the database stores these paths.
     // The system may clear cacheDir at any time, which would leave the shelf pointing at nothing.

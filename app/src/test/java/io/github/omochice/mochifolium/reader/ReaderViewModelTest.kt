@@ -9,6 +9,7 @@ import io.github.omochice.mochifolium.data.AppDatabase
 import io.github.omochice.mochifolium.data.BookRepository
 import io.github.omochice.mochifolium.data.BookSourceType
 import io.github.omochice.mochifolium.data.NewBook
+import io.github.omochice.mochifolium.data.SafStorage
 import io.github.omochice.mochifolium.readium.BookSource
 import java.io.File
 import java.util.zip.ZipEntry
@@ -54,7 +55,12 @@ class ReaderViewModelTest {
             .install(context, AUTHORITY)
         val bookId = repository.addBook(epubBook())
         repository.saveProgress(bookId, startOf("chapter1.xhtml"))
-        val viewModel = ReaderViewModel(bookId, repository, BookSource(context))
+        val viewModel =
+            ReaderViewModel(
+                bookId,
+                repository,
+                BookSource(context) { SafStorage(context.contentResolver) },
+            )
         viewModel.open()
 
         viewModel.onLocatorChanged(startOf("chapter2.xhtml"))

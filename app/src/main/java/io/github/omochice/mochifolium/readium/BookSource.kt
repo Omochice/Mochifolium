@@ -7,6 +7,7 @@ import android.util.Log
 import android.util.Size
 import io.github.omochice.mochifolium.data.BookEntity
 import io.github.omochice.mochifolium.data.BookSourceType
+import io.github.omochice.mochifolium.data.BookStorage
 import java.io.IOException
 import org.readium.adapter.pdfium.document.PdfiumDocumentFactory
 import org.readium.r2.shared.publication.Publication
@@ -23,10 +24,12 @@ import org.readium.r2.streamer.parser.DefaultPublicationParser
 /**
  * Opens the publication behind a book.
  *
- * Every way of reaching a file goes through here, so a new [BookSourceType] only changes this
- * class.
+ * @param storageOf returns the storage that holds the files of that type.
  */
-class BookSource(context: Context) {
+class BookSource(
+    context: Context,
+    private val storageOf: (BookSourceType) -> BookStorage,
+) {
     private val httpClient = DefaultHttpClient()
     private val assetRetriever = AssetRetriever(context.contentResolver, httpClient)
     private val publicationOpener =
@@ -56,10 +59,8 @@ class BookSource(context: Context) {
             }
         }
 
-    private fun urlOf(book: BookEntity): AbsoluteUrl? =
-        when (book.sourceType) {
-            BookSourceType.LOCAL_SAF -> Uri.parse(book.uri).toAbsoluteUrl()
-        }
+    private suspend fun urlOf(book: BookEntity): AbsoluteUrl? =
+        storageOf(book.sourceType).locate(book)?.let { Uri.parse(it).toAbsoluteUrl() }
 
     // Readium lets the exceptions of the storage through instead of returning them as errors.
     private suspend fun retrieve(url: AbsoluteUrl): Asset? =
