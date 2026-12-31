@@ -2,6 +2,7 @@ package io.github.omochice.mochifolium.reader
 
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentFactory
+import com.github.barteksc.pdfviewer.PDFView
 import org.readium.adapter.pdfium.navigator.PdfiumDefaults
 import org.readium.adapter.pdfium.navigator.PdfiumEngineProvider
 import org.readium.r2.navigator.epub.EpubNavigatorFactory
@@ -47,12 +48,25 @@ internal fun navigatorSpecFor(opened: OpenedBook, coveredTopInDp: Float): Naviga
             NavigatorSpec(
                 PdfNavigatorFactory(
                         publication,
-                        PdfiumEngineProvider(defaults = PdfiumDefaults(scroll = true)),
+                        PdfiumEngineProvider(
+                            defaults = PdfiumDefaults(scroll = true),
+                            listener = PageWidthFitter,
+                        ),
                     )
                     .createFragmentFactory(initialLocator = opened.initialLocator),
                 PdfNavigatorFragment::class.java,
             )
         else -> null
+    }
+}
+
+/** Makes every page of a PDF as wide as the screen. */
+@OptIn(ExperimentalReadiumApi::class)
+private object PageWidthFitter : PdfiumEngineProvider.Listener {
+    // Not left to Readium, which zooms the whole book until the page it opens at fills the screen.
+    // Any wider page would then stick out sideways.
+    override fun onConfigurePdfView(configurator: PDFView.Configurator) {
+        configurator.fitEachPage(true)
     }
 }
 
