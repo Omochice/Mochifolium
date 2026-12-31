@@ -64,6 +64,8 @@ dependencies {
     implementation(libs.readium.navigator)
     implementation(libs.readium.adapter.pdfium)
     implementation(libs.androidx.fragment.ktx)
+    implementation(libs.smbj)
+    implementation(libs.dcerpc)
     coreLibraryDesugaring(libs.android.desugar.jdk.libs)
 
     testImplementation(libs.junit)

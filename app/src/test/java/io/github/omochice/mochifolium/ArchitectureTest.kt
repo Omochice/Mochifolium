@@ -54,6 +54,7 @@ class ArchitectureTest {
                 "library" to setOf("data"),
                 "readium" to setOf("data"),
                 "reader" to setOf("data", "readium"),
+                "smb" to setOf("data"),
                 "theme" to emptySet(),
             )
 
