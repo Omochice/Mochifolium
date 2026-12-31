@@ -11,8 +11,11 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.insets.GradientProtection
 import androidx.core.view.insets.ProtectionLayout
@@ -74,7 +77,7 @@ class ReaderActivity : FragmentActivity() {
         container.addView(view)
     }
 
-    private fun openBook(container: View) {
+    private fun openBook(container: FrameLayout) {
         lifecycleScope.launch {
             when (val result = viewModel.open()) {
                 is OpenedBook -> show(result, container)
@@ -84,14 +87,28 @@ class ReaderActivity : FragmentActivity() {
         }
     }
 
-    private fun show(book: OpenedBook, container: View) {
+    private fun show(book: OpenedBook, container: FrameLayout) {
         val spec = navigatorSpecFor(book, container.coveredTopInDp())
         if (spec == null) {
             giveUp(R.string.reader_open_failed)
             return
         }
         container.padForSystemBars(isTopLeftToPage = spec.scrollsBehindStatusBar)
-        showNavigator(container.id, spec)
+        val navigator = showNavigator(container.id, spec)
+        val coveredTop = if (spec.scrollsBehindStatusBar) container.coveredTopInDp() else 0f
+        val contents = TableOfContents(book.publication, navigator, coveredTop)
+        container.addView(controlsFor(contents, coveredTop))
+    }
+
+    private fun controlsFor(contents: TableOfContents, coveredTopInDp: Float): View {
+        return ComposeView(this).apply {
+            setContent {
+                // Light even in dark mode, like the page below.
+                LeafTheme(isDark = false) {
+                    ReaderControls(contents, Modifier.padding(top = coveredTopInDp.dp))
+                }
+            }
+        }
     }
 
     private fun giveUp(@StringRes reason: Int) {
@@ -105,7 +122,7 @@ class ReaderActivity : FragmentActivity() {
     }
 
     @OptIn(ExperimentalReadiumApi::class)
-    private fun showNavigator(containerId: Int, spec: NavigatorSpec) {
+    private fun showNavigator(containerId: Int, spec: NavigatorSpec): Navigator {
         supportFragmentManager.fragmentFactory = spec.fragmentFactory
         supportFragmentManager.commitNow {
             add(containerId, spec.fragmentClass, Bundle(), NAVIGATOR_TAG)
@@ -125,6 +142,7 @@ class ReaderActivity : FragmentActivity() {
                 navigator.currentLocator.collect(viewModel::onLocatorChanged)
             }
         }
+        return navigator
     }
 
     /** Builds intents for this screen. */
