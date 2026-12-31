@@ -6,7 +6,6 @@ import org.readium.r2.navigator.Navigator
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
 import org.readium.r2.shared.publication.Layout
 import org.readium.r2.shared.publication.Link
-import org.readium.r2.shared.publication.Locator
 import org.readium.r2.shared.publication.Publication
 import org.readium.r2.shared.util.Url
 
@@ -26,13 +25,16 @@ internal class TableOfContents(
     // Each file is a single page then, so there is nothing to scroll to.
     private val isFixedLayout = publication.metadata.layout == Layout.FIXED
 
-    private val position: Locator
-        get() = navigator.currentLocator.value
+    /** Where the reader is now. */
+    val position: ReadingPosition
+        get() = navigator.readingPosition
 
     /** @return null when the reader is before the first chapter. */
-    suspend fun currentChapter(): Chapter? =
-        if (navigator is EpubNavigatorFragment) chapterInFile(navigator, position.href)
-        else position.locations.position?.let(::chapterOnPage)
+    suspend fun currentChapter(): Chapter? {
+        val locator = navigator.currentLocator.value
+        return if (navigator is EpubNavigatorFragment) chapterInFile(navigator, locator.href)
+        else locator.locations.position?.let(::chapterOnPage)
+    }
 
     private fun chapterOnPage(page: Int): Chapter? {
         val first = chapters.firstOrNull { it.target?.order == page }
@@ -60,6 +62,11 @@ internal class TableOfContents(
                 while (!navigator.finishJumpTo(target.anchor, coveredTopInDp)) delay(RETRY_DELAY_MS)
             }
         }
+    }
+
+    /** Returns to a [position] from before a jump. */
+    fun goBack(position: ReadingPosition) {
+        navigator.returnTo(position)
     }
 
     private companion object {
