@@ -6,13 +6,16 @@ import androidx.room.RoomDatabase
 
 /** The app's only database. */
 @Database(
-    entities = [BookEntity::class, ReadingProgressEntity::class, FolderEntity::class],
-    version = 2,
+    entities =
+        [BookEntity::class, ReadingProgressEntity::class, FolderEntity::class, ServerEntity::class],
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun bookDao(): BookDao
 
     abstract fun shelfDao(): ShelfDao
+
+    abstract fun serverDao(): ServerDao
 }

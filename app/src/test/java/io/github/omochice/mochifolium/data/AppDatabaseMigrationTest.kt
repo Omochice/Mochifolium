@@ -4,8 +4,11 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -41,6 +44,43 @@ class AppDatabaseMigrationTest {
         assertEquals(listOf("Software Design"), shelf.books.map { it.title })
         assertEquals(listOf(0.25), shelf.books.map { it.totalProgression })
     }
+
+    @Test
+    fun `a folder stored by version 2 is still one of the device`() = runTest {
+        createFromSchema(version = 2) { db ->
+            db.execSQL(
+                "INSERT INTO folders (uri, name, addedAt) VALUES ('content://tree/a', 'A', 1)"
+            )
+        }
+
+        val database = Room.databaseBuilder(context, AppDatabase::class.java, NAME).build()
+        val folders = database.shelfDao().findFolders()
+        database.close()
+
+        assertEquals(listOf(BookSourceType.LOCAL_SAF), folders.map { it.sourceType })
+    }
+
+    private fun createFromSchema(version: Int, fill: (SQLiteDatabase) -> Unit) {
+        val schema = File("schemas/${AppDatabase::class.java.name}/$version.json").readText()
+        val definition = JSONObject(schema).getJSONObject("database")
+        context.getDatabasePath(NAME).parentFile?.mkdirs()
+        SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath(NAME), null).use { db ->
+            definition.getJSONArray("entities").objects().forEach { entity ->
+                val table = entity.getString("tableName")
+                val indices = entity.optJSONArray("indices")?.objects().orEmpty()
+                (listOf(entity) + indices).forEach {
+                    db.execSQL(it.getString("createSql").replace("\${TABLE_NAME}", table))
+                }
+            }
+            definition.getJSONArray("setupQueries").let { queries ->
+                repeat(queries.length()) { db.execSQL(queries.getString(it)) }
+            }
+            fill(db)
+            db.version = version
+        }
+    }
+
+    private fun JSONArray.objects(): List<JSONObject> = List(length()) { getJSONObject(it) }
 
     private fun createVersion1WithOneReadBook() {
         context.getDatabasePath(NAME).parentFile?.mkdirs()

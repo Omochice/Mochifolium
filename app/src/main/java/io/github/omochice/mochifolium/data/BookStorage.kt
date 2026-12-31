@@ -10,10 +10,14 @@ interface BookStorage {
      */
     suspend fun scan(folderUri: String): List<NewBook>?
 
+    /** @return whether [locate] would answer without a wait. */
+    suspend fun isReady(book: BookEntity): Boolean
+
     /**
-     * Makes the file of the book ready to be read.
+     * Makes the file of the book ready to be read, which may take a while.
      *
+     * @param onProgress receives how much of the wait is over, from 0.0 to 1.0, if there is one.
      * @return the URI to read it from, or null when the file cannot be reached.
      */
-    suspend fun locate(book: BookEntity): String?
+    suspend fun locate(book: BookEntity, onProgress: (Float) -> Unit): String?
 }
