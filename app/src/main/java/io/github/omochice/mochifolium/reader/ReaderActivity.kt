@@ -101,11 +101,12 @@ class ReaderActivity : FragmentActivity() {
     }
 
     private fun controlsFor(contents: TableOfContents, coveredTopInDp: Float): View {
+        val places = ButtonPlaceStore(getSharedPreferences("reader", MODE_PRIVATE))
         return ComposeView(this).apply {
             setContent {
                 // Light even in dark mode, like the page below.
                 LeafTheme(isDark = false) {
-                    ReaderControls(contents, Modifier.padding(top = coveredTopInDp.dp))
+                    ReaderControls(contents, places, Modifier.padding(top = coveredTopInDp.dp))
                 }
             }
         }
