@@ -11,4 +11,7 @@
     <string name="shelf_folder">Folder</string>
     <string name="shelf_progress">%1$d%% read</string>
     <string name="reader_open_failed">Cannot open this book</string>
+    <string name="reader_downloading">Downloading…</string>
+    <string name="reader_cancel">Cancel</string>
+    <string name="reader_download_failed">Cannot download this book. Check the connection to the server.</string>
 </resources>

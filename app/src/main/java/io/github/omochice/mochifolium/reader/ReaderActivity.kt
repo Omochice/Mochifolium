@@ -10,18 +10,23 @@ import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.annotation.StringRes
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.ComposeView
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.insets.GradientProtection
 import androidx.core.view.insets.ProtectionLayout
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.commitNow
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.omochice.mochifolium.MochifoliumApp
 import io.github.omochice.mochifolium.R
+import io.github.omochice.mochifolium.theme.LeafTheme
 import kotlinx.coroutines.launch
 import org.readium.r2.navigator.Navigator
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
@@ -52,23 +57,46 @@ class ReaderActivity : FragmentActivity() {
         val fade = GradientProtection(WindowInsetsCompat.Side.TOP, Color.WHITE)
         setContentView(ProtectionLayout(this, listOf(fade)).apply { addView(container) })
 
+        showDownloads(container)
+
         // Not opened right away, because a book kept across a rotation is ready before the window
         // knows how much the status bar covers.
         container.post { openBook(container) }
     }
 
+    private fun showDownloads(container: FrameLayout) {
+        val view = ComposeView(this)
+        view.setContent {
+            val download by viewModel.download.collectAsStateWithLifecycle()
+            // Light even in dark mode, like the page that takes its place.
+            LeafTheme(isDark = false) { download?.let { DownloadScreen(it, onCancel = ::finish) } }
+        }
+        container.addView(view)
+    }
+
     private fun openBook(container: View) {
         lifecycleScope.launch {
-            val spec = viewModel.open()?.let { navigatorSpecFor(it, container.coveredTopInDp()) }
-            if (spec == null) {
-                Toast.makeText(this@ReaderActivity, R.string.reader_open_failed, Toast.LENGTH_LONG)
-                    .show()
-                finish()
-                return@launch
+            when (val result = viewModel.open()) {
+                is OpenedBook -> show(result, container)
+                OpenFailure.UNREADABLE -> giveUp(R.string.reader_open_failed)
+                OpenFailure.NOT_DOWNLOADED -> giveUp(R.string.reader_download_failed)
             }
-            container.padForSystemBars(isTopLeftToPage = spec.scrollsBehindStatusBar)
-            showNavigator(container.id, spec)
         }
+    }
+
+    private fun show(book: OpenedBook, container: View) {
+        val spec = navigatorSpecFor(book, container.coveredTopInDp())
+        if (spec == null) {
+            giveUp(R.string.reader_open_failed)
+            return
+        }
+        container.padForSystemBars(isTopLeftToPage = spec.scrollsBehindStatusBar)
+        showNavigator(container.id, spec)
+    }
+
+    private fun giveUp(@StringRes reason: Int) {
+        Toast.makeText(this, reason, Toast.LENGTH_LONG).show()
+        finish()
     }
 
     override fun onStop() {
