@@ -32,9 +32,9 @@ fun LibraryRoute(
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
             uri?.let(viewModel::addFolder)
         }
-    // A book on a server gets its cover once it has been downloaded for reading.
+    // A book on a server becomes ready and gets its cover by being read.
     LifecycleResumeEffect(viewModel) {
-        viewModel.updateCovers()
+        viewModel.onShown()
         onPauseOrDispose {}
     }
     BackHandler(enabled = location != ShelfLocation.Root) { viewModel.goUp() }

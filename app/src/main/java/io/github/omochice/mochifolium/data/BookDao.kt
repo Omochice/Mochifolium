@@ -20,8 +20,7 @@ interface BookDao {
     @Query("SELECT * FROM books WHERE uri = :uri")
     suspend fun findBookByUri(uri: String): BookEntity?
 
-    @Query("SELECT * FROM books WHERE coverPath IS NULL AND isMissing = 0")
-    suspend fun findBooksWithoutCover(): List<BookEntity>
+    @Query("SELECT * FROM books WHERE isMissing = 0") suspend fun findShownBooks(): List<BookEntity>
 
     @Query("SELECT * FROM books WHERE folderId IS NULL")
     suspend fun findPickedBooks(): List<BookEntity>

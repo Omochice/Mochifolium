@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Mochifolium</string>
     <string name="shelf_empty">No books yet</string>
+    <string name="shelf_not_downloaded">Not downloaded yet</string>
     <string name="shelf_unread">Not started</string>
     <string name="shelf_add">Add</string>
     <string name="shelf_go_up">Go up one level</string>

@@ -31,7 +31,7 @@ class MochifoliumApp : Application() {
     }
 
     val shelfRepository: ShelfRepository by lazy {
-        ShelfRepository(database.shelfDao(), repository)
+        ShelfRepository(database.shelfDao(), repository) { storageOf(it.sourceType).isReady(it) }
     }
 
     private val safStorage: SafStorage by lazy { SafStorage(contentResolver) }
