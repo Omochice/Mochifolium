@@ -7,6 +7,7 @@
     <string name="shelf_go_up">Go up one level</string>
     <string name="shelf_add_book">Add book</string>
     <string name="shelf_add_folder">Add folder</string>
+    <string name="shelf_add_network_folder">Add network folder</string>
     <string name="shelf_continue">Continue</string>
     <string name="shelf_folder">Folder</string>
     <string name="shelf_progress">%1$d%% read</string>
@@ -14,4 +15,17 @@
     <string name="reader_downloading">Downloading…</string>
     <string name="reader_cancel">Cancel</string>
     <string name="reader_download_failed">Cannot download this book. Check the connection to the server.</string>
+    <string name="network_go_back">Go back</string>
+    <string name="network_address">Server address</string>
+    <string name="network_user">User name</string>
+    <string name="network_password">Password</string>
+    <string name="network_password_hint">Leave it empty to use the password saved for this server</string>
+    <string name="network_connect">Connect</string>
+    <string name="network_shared_folders">Shared folders</string>
+    <string name="network_no_folders">No folders here</string>
+    <string name="network_add_this_folder">Add this folder</string>
+    <string name="network_added_unread">The folder was added, but could not be read. It is tried again when the app starts.</string>
+    <string name="network_password_missing">No password is saved for this server. Enter it.</string>
+    <string name="network_login_refused">The server refused the user name or the password.</string>
+    <string name="network_unreachable">The server could not be reached.</string>
 </resources>

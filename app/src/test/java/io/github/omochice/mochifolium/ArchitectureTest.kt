@@ -52,6 +52,7 @@ class ArchitectureTest {
                 "cover" to setOf("data"),
                 "data" to emptySet(),
                 "library" to setOf("data"),
+                "network" to setOf("data", "smb", "theme"),
                 "readium" to setOf("data"),
                 "reader" to setOf("data", "readium", "theme"),
                 "smb" to setOf("data"),
