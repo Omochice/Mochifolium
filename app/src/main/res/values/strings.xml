@@ -16,6 +16,10 @@
     <string name="reader_downloading">Downloading…</string>
     <string name="reader_cancel">Cancel</string>
     <string name="reader_download_failed">Cannot download this book. Check the connection to the server.</string>
+    <string name="contents_title">Contents</string>
+    <string name="contents_none">This book has no table of contents</string>
+    <string name="contents_moved">Moved to “%1$s”</string>
+    <string name="contents_go_back">Go back</string>
     <string name="network_go_back">Go back</string>
     <string name="network_address">Server address</string>
     <string name="network_user">User name</string>
