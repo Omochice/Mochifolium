@@ -33,6 +33,7 @@ private class OpenContents(val current: Chapter?)
 internal fun ReaderControls(
     contents: TableOfContents,
     places: ButtonPlaceStore,
+    cutouts: CutoutSides,
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
@@ -64,7 +65,8 @@ internal fun ReaderControls(
                 places.save(it)
             },
             onClick = { scope.launch { opened = OpenContents(contents.currentChapter()) } },
-            Modifier.padding(MARGIN),
+            cutouts,
+            Modifier.padding(vertical = MARGIN),
         )
         SnackbarHost(
             messages,
@@ -79,7 +81,7 @@ internal fun ReaderControls(
 
 /** @return how far a message has to be raised to keep clear of the button. */
 private fun spaceBelowMessage(place: ButtonPlace, height: Dp): Dp {
-    val room = height - MARGIN * 2 - CONTENTS_BUTTON_SIZE
+    val room = height - MARGIN * 2 - CONTENTS_BUTTON_HEIGHT
     val belowButton = MARGIN + room * (1 - place.height)
-    return if (belowButton > MESSAGE_HEIGHT) 0.dp else belowButton + CONTENTS_BUTTON_SIZE
+    return if (belowButton > MESSAGE_HEIGHT) 0.dp else belowButton + CONTENTS_BUTTON_HEIGHT
 }

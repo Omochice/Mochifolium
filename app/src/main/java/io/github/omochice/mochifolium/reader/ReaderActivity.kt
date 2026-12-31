@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.SystemBarStyle
@@ -12,10 +13,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.insets.GradientProtection
 import androidx.core.view.insets.ProtectionLayout
@@ -43,6 +46,8 @@ class ReaderActivity : FragmentActivity() {
         viewModelFactory { initializer { ReaderViewModel(bookId, app.repository, app.bookSource) } }
     }
 
+    private lateinit var root: ViewGroup
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // The navigator fragment needs the publication to be instantiated, which is only available
         // after an asynchronous open, so restoring it here would crash.
@@ -58,7 +63,8 @@ class ReaderActivity : FragmentActivity() {
             }
         // Not a solid bar, which would cut the page off below the clock.
         val fade = GradientProtection(WindowInsetsCompat.Side.TOP, Color.WHITE)
-        setContentView(ProtectionLayout(this, listOf(fade)).apply { addView(container) })
+        root = ProtectionLayout(this, listOf(fade)).apply { addView(container) }
+        setContentView(root)
 
         showDownloads(container)
 
@@ -93,20 +99,35 @@ class ReaderActivity : FragmentActivity() {
             giveUp(R.string.reader_open_failed)
             return
         }
-        container.padForSystemBars(isTopLeftToPage = spec.scrollsBehindStatusBar)
+        val covered = mutableStateOf(CoveredSides())
+        container.padForSystemBars(spec.scrollsBehindStatusBar) { covered.value = it }
         val navigator = showNavigator(container.id, spec)
         val coveredTop = if (spec.scrollsBehindStatusBar) container.coveredTopInDp() else 0f
         val contents = TableOfContents(book.publication, navigator, coveredTop)
-        container.addView(controlsFor(contents, coveredTop))
+        // Not inside the container, which would cut the button off at the sides of the page.
+        root.addView(controlsFor(contents, covered))
     }
 
-    private fun controlsFor(contents: TableOfContents, coveredTopInDp: Float): View {
+    private fun controlsFor(contents: TableOfContents, covered: State<CoveredSides>): View {
         val places = ButtonPlaceStore(getSharedPreferences("reader", MODE_PRIVATE))
         return ComposeView(this).apply {
             setContent {
                 // Light even in dark mode, like the page below.
                 LeafTheme(isDark = false) {
-                    ReaderControls(contents, places, Modifier.padding(top = coveredTopInDp.dp))
+                    val (all, cutout) = covered.value
+                    with(LocalDensity.current) {
+                        ReaderControls(
+                            contents,
+                            places,
+                            CutoutSides(cutout.left.toDp(), cutout.right.toDp()),
+                            Modifier.padding(
+                                all.left.toDp(),
+                                all.top.toDp(),
+                                all.right.toDp(),
+                                all.bottom.toDp(),
+                            ),
+                        )
+                    }
                 }
             }
         }

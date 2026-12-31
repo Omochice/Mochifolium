@@ -30,13 +30,39 @@ class SystemBarPaddingTest {
         assertEquals(Rect(30, 0, 0, 40), page.padding())
     }
 
-    private fun View.dispatchBars() {
+    @Test
+    fun `what is covered is told again whenever it changes`() {
+        val told = mutableListOf<CoveredSides>()
+        page.padForSystemBars(isTopLeftToPage = true, told::add)
+        page.dispatchBars(cutout = Insets.of(30, 0, 0, 0))
+        page.dispatchBars(cutout = Insets.of(0, 0, 30, 0))
+        assertEquals(
+            listOf(
+                CoveredSides(Insets.of(30, 60, 0, 40), cutout = Insets.of(30, 0, 0, 0)),
+                CoveredSides(Insets.of(0, 60, 30, 40), cutout = Insets.of(0, 0, 30, 0)),
+            ),
+            told,
+        )
+    }
+
+    @Test
+    fun `a side with a navigation bar does not count as left empty for the cutout`() {
+        val told = mutableListOf<CoveredSides>()
+        page.padForSystemBars(isTopLeftToPage = true, told::add)
+        page.dispatchBars(navigation = Insets.of(50, 0, 0, 0))
+        assertEquals(Insets.NONE, told.single().cutout)
+    }
+
+    private fun View.dispatchBars(
+        navigation: Insets = Insets.of(0, 0, 0, 40),
+        cutout: Insets = Insets.of(30, 0, 0, 0),
+    ) {
         ViewCompat.dispatchApplyWindowInsets(
             this,
             WindowInsetsCompat.Builder()
                 .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, 60, 0, 0))
-                .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, 40))
-                .setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(30, 0, 0, 0))
+                .setInsets(WindowInsetsCompat.Type.navigationBars(), navigation)
+                .setInsets(WindowInsetsCompat.Type.displayCutout(), cutout)
                 .build(),
         )
     }
