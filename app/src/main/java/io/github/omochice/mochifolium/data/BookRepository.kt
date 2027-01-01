@@ -13,9 +13,6 @@ class BookRepository(
     private val dao: BookDao,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
-    /** Removes the book and its reading progress. */
-    suspend fun removeBook(bookId: Long) = dao.deleteBook(bookId)
-
     /** @return the book, or null when it is not on the shelf. */
     suspend fun findBook(bookId: Long): Book? = dao.findBook(bookId)?.toBook()
 

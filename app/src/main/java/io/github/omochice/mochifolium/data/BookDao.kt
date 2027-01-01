@@ -14,8 +14,6 @@ interface BookDao {
     /** @return the new row id, or -1 when a book with the same URI is already stored. */
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertBook(book: BookEntity): Long
 
-    @Query("DELETE FROM books WHERE id = :bookId") suspend fun deleteBook(bookId: Long)
-
     @Query("SELECT * FROM books WHERE id = :bookId") suspend fun findBook(bookId: Long): BookEntity?
 
     @Query("SELECT * FROM books WHERE uri = :uri")

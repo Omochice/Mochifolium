@@ -74,16 +74,6 @@ class BookRepositoryTest {
     }
 
     @Test
-    fun `removing a book also removes its progress`() = runTest {
-        val bookId = shelf.addBook(sampleBook())
-        repository.saveProgress(bookId, sampleLocator(progression = 0.5, totalProgression = 0.5))
-
-        repository.removeBook(bookId)
-
-        assertNull(repository.loadLocator(bookId))
-    }
-
-    @Test
     fun `shelf lists books with their total progression, newest first`() = runTest {
         now = 1_000L
         val older = shelf.addBook(sampleBook(title = "Older"))
