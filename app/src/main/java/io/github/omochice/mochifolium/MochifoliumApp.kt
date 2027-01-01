@@ -9,11 +9,12 @@ import io.github.omochice.mochifolium.cover.CoverCache
 import io.github.omochice.mochifolium.data.AppDatabase
 import io.github.omochice.mochifolium.data.BookRepository
 import io.github.omochice.mochifolium.data.FolderSync
+import io.github.omochice.mochifolium.data.RoomServerStore
 import io.github.omochice.mochifolium.data.SafStorage
 import io.github.omochice.mochifolium.data.ShelfRepository
 import io.github.omochice.mochifolium.readium.BookSource
 import io.github.omochice.mochifolium.smb.BookCopies
-import io.github.omochice.mochifolium.smb.PasswordStore
+import io.github.omochice.mochifolium.smb.KeystorePasswordStore
 import io.github.omochice.mochifolium.smb.SmbConnector
 import io.github.omochice.mochifolium.smb.SmbServers
 import io.github.omochice.mochifolium.smb.SmbStorage
@@ -40,7 +41,10 @@ class MochifoliumApp : Application() {
 
     // Neither the passwords nor the copies belong in a backup, unlike the rest of the files.
     val smbServers: SmbServers by lazy {
-        SmbServers(database.serverDao(), PasswordStore(File(noBackupFilesDir, "passwords")))
+        SmbServers(
+            RoomServerStore(database.serverDao()),
+            KeystorePasswordStore(File(noBackupFilesDir, "passwords")),
+        )
     }
 
     private val smbStorage: SmbStorage by lazy {

@@ -11,13 +11,12 @@ import io.github.omochice.mochifolium.data.ShelfLocation
 import io.github.omochice.mochifolium.data.ShelfRepository
 import io.github.omochice.mochifolium.smb.BookCopies
 import io.github.omochice.mochifolium.smb.FakeNas
-import io.github.omochice.mochifolium.smb.PasswordStore
+import io.github.omochice.mochifolium.smb.MemoryPasswordStore
+import io.github.omochice.mochifolium.smb.MemoryServerStore
 import io.github.omochice.mochifolium.smb.SmbLogin
 import io.github.omochice.mochifolium.smb.SmbPath
 import io.github.omochice.mochifolium.smb.SmbServers
 import io.github.omochice.mochifolium.smb.SmbStorage
-import java.io.File
-import javax.crypto.KeyGenerator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -48,10 +47,7 @@ class NetworkFolderViewModelTest {
             )
             .allowMainThreadQueries()
             .build()
-    private val key = KeyGenerator.getInstance("AES").generateKey()
-    private val servers by lazy {
-        SmbServers(database.serverDao(), PasswordStore(File(folder.root, "passwords")) { key })
-    }
+    private val servers = SmbServers(MemoryServerStore(), MemoryPasswordStore())
     private val nas = FakeNas()
     private val shelf = ShelfRepository(database.shelfDao(), BookRepository(database.bookDao()))
     private val viewModel by lazy {
