@@ -4,6 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import io.github.omochice.mochifolium.book.BookSourceType
 
 /** A folder whose books, including those in subfolders, are kept on the shelf. */
 @Entity(tableName = "folders", indices = [Index(value = ["uri"], unique = true)])

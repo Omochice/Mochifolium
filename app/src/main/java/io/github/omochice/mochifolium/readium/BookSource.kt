@@ -5,8 +5,8 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
 import android.util.Size
+import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.data.BookEntity
-import io.github.omochice.mochifolium.data.BookSourceType
 import io.github.omochice.mochifolium.data.BookStorage
 import java.io.IOException
 import org.readium.adapter.pdfium.document.PdfiumDocumentFactory

@@ -1,5 +1,7 @@
 package io.github.omochice.mochifolium.data
 
+import io.github.omochice.mochifolium.book.NewBook
+
 /** A place that holds the files of books, such as the device. */
 interface BookStorage {
     /**

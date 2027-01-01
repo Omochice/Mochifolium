@@ -2,10 +2,10 @@ package io.github.omochice.mochifolium.smb
 
 import android.net.Uri
 import android.util.Log
+import io.github.omochice.mochifolium.book.BookSourceType
+import io.github.omochice.mochifolium.book.NewBook
 import io.github.omochice.mochifolium.data.BookEntity
-import io.github.omochice.mochifolium.data.BookSourceType
 import io.github.omochice.mochifolium.data.BookStorage
-import io.github.omochice.mochifolium.data.NewBook
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CoroutineDispatcher

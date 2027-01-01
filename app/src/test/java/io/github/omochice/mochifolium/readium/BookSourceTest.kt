@@ -5,8 +5,8 @@ import android.graphics.Bitmap
 import android.util.Size
 import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.FakeStorage
+import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.data.BookEntity
-import io.github.omochice.mochifolium.data.BookSourceType
 import io.github.omochice.mochifolium.data.SafStorage
 import java.io.FileNotFoundException
 import kotlinx.coroutines.test.runTest

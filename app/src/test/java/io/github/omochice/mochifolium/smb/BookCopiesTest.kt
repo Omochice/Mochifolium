@@ -1,7 +1,7 @@
 package io.github.omochice.mochifolium.smb
 
+import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.data.BookEntity
-import io.github.omochice.mochifolium.data.BookSourceType
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.test.runTest

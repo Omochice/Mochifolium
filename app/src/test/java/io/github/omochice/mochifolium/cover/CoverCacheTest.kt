@@ -3,11 +3,11 @@ package io.github.omochice.mochifolium.cover
 import android.graphics.Bitmap
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import io.github.omochice.mochifolium.book.BookSourceType
+import io.github.omochice.mochifolium.book.NewBook
 import io.github.omochice.mochifolium.data.AppDatabase
 import io.github.omochice.mochifolium.data.BookEntity
 import io.github.omochice.mochifolium.data.BookRepository
-import io.github.omochice.mochifolium.data.BookSourceType
-import io.github.omochice.mochifolium.data.NewBook
 import java.io.File
 import kotlinx.coroutines.test.runTest
 import org.junit.After

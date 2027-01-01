@@ -4,10 +4,10 @@ import android.content.Context
 import android.net.Uri
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import io.github.omochice.mochifolium.book.BookSourceType
+import io.github.omochice.mochifolium.book.NewBook
 import io.github.omochice.mochifolium.data.AppDatabase
 import io.github.omochice.mochifolium.data.BookEntity
-import io.github.omochice.mochifolium.data.BookSourceType
-import io.github.omochice.mochifolium.data.NewBook
 import java.io.File
 import javax.crypto.KeyGenerator
 import kotlinx.coroutines.test.runTest

@@ -1,5 +1,7 @@
 package io.github.omochice.mochifolium.data
 
+import io.github.omochice.mochifolium.book.BookSourceType
+import io.github.omochice.mochifolium.book.NewBook
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine

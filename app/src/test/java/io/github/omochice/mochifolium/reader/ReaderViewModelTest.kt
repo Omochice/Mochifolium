@@ -6,12 +6,12 @@ import android.os.ParcelFileDescriptor
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.FakeStorage
+import io.github.omochice.mochifolium.book.BookSourceType
+import io.github.omochice.mochifolium.book.NewBook
 import io.github.omochice.mochifolium.data.AppDatabase
 import io.github.omochice.mochifolium.data.BookEntity
 import io.github.omochice.mochifolium.data.BookRepository
-import io.github.omochice.mochifolium.data.BookSourceType
 import io.github.omochice.mochifolium.data.BookStorage
-import io.github.omochice.mochifolium.data.NewBook
 import io.github.omochice.mochifolium.data.SafStorage
 import io.github.omochice.mochifolium.readium.BookSource
 import java.io.File

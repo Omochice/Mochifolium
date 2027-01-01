@@ -49,13 +49,14 @@ class ArchitectureTest {
          */
         val ALLOWED_DEPENDENCIES: Map<String?, Set<String>> =
             mapOf(
+                "book" to emptySet(),
                 "cover" to setOf("data"),
-                "data" to emptySet(),
-                "library" to setOf("data"),
-                "network" to setOf("data", "smb", "theme"),
-                "readium" to setOf("data"),
+                "data" to setOf("book"),
+                "library" to setOf("book", "data"),
+                "network" to setOf("book", "data", "smb", "theme"),
+                "readium" to setOf("book", "data"),
                 "reader" to setOf("data", "readium", "theme"),
-                "smb" to setOf("data"),
+                "smb" to setOf("book", "data"),
                 "theme" to emptySet(),
             )
 

@@ -1,5 +1,6 @@
 package io.github.omochice.mochifolium.data
 
+import io.github.omochice.mochifolium.book.BookSourceType
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 

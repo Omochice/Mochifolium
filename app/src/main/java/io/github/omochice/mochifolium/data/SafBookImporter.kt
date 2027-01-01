@@ -6,9 +6,9 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.util.Log
-
-/** Media types the reader can open. */
-val SUPPORTED_MEDIA_TYPES: List<String> = listOf("application/epub+zip", "application/pdf")
+import io.github.omochice.mochifolium.book.BookSourceType
+import io.github.omochice.mochifolium.book.NewBook
+import io.github.omochice.mochifolium.book.SUPPORTED_MEDIA_TYPES
 
 /**
  * Describes a picked document as a book.
