@@ -67,7 +67,7 @@ class MochifoliumApp : Application() {
     // Kept under filesDir rather than cacheDir because the database stores these paths.
     // The system may clear cacheDir at any time, which would leave the shelf pointing at nothing.
     val coverCache: CoverCache by lazy {
-        CoverCache(File(filesDir, "covers"), repository, bookSource::isReady) {
+        CoverCache(File(filesDir, "covers"), repository, bookFiles::isReady) {
             bookSource.cover(it, COVER_SIZE)
         }
     }
