@@ -50,7 +50,9 @@ class BookSource(
      * @return the publication, or null when the file is missing or cannot be parsed.
      */
     suspend fun open(book: Book, onProgress: (Float) -> Unit = {}): Publication? =
-        urlOf(book, onProgress)?.let { retrieve(it) }?.let { openAsset(it) }
+        urlOf(book, onProgress)?.let { url ->
+            nullOnStorageError(url) { retrieve(url)?.let { openAsset(it) } }
+        }
 
     /**
      * @param maxSize the largest size to return, in pixels.
@@ -68,18 +70,9 @@ class BookSource(
     private suspend fun urlOf(book: Book, onProgress: (Float) -> Unit): AbsoluteUrl? =
         storageOf(book.sourceType).locate(book, onProgress)?.let { Uri.parse(it).toAbsoluteUrl() }
 
-    // Readium lets the exceptions of the storage through instead of returning them as errors.
     private suspend fun retrieve(url: AbsoluteUrl): Asset? =
-        try {
-            assetRetriever.retrieve(url).getOrElse {
-                Log.w(TAG, "Cannot retrieve $url: $it")
-                null
-            }
-        } catch (e: IOException) {
-            Log.w(TAG, "Cannot read $url", e)
-            null
-        } catch (e: SecurityException) {
-            Log.w(TAG, "No access to $url", e)
+        assetRetriever.retrieve(url).getOrElse {
+            Log.w(TAG, "Cannot retrieve $url: $it")
             null
         }
 
@@ -87,6 +80,22 @@ class BookSource(
         publicationOpener.open(asset, allowUserInteraction = false).getOrElse {
             Log.w(TAG, "Cannot open publication: $it")
             asset.close()
+            null
+        }
+
+    // Readium lets the exceptions of the storage through instead of returning them as errors.
+    private inline fun <T> nullOnStorageError(url: AbsoluteUrl, read: () -> T?): T? =
+        try {
+            read()
+        } catch (e: IOException) {
+            Log.w(TAG, "Cannot read $url", e)
+            null
+        } catch (e: SecurityException) {
+            Log.w(TAG, "No access to $url", e)
+            null
+        } catch (e: IllegalArgumentException) {
+            // A file deleted from a folder is reported like this, not as a missing file.
+            Log.w(TAG, "No longer in its folder: $url", e)
             null
         }
 
