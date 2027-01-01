@@ -5,7 +5,6 @@ import android.util.Size
 import androidx.room.Room
 import io.github.omochice.mochifolium.book.BookFiles
 import io.github.omochice.mochifolium.book.BookSourceType
-import io.github.omochice.mochifolium.cover.CoverCache
 import io.github.omochice.mochifolium.data.AppDatabase
 import io.github.omochice.mochifolium.data.BookRepository
 import io.github.omochice.mochifolium.data.RoomServerStore
@@ -14,6 +13,8 @@ import io.github.omochice.mochifolium.data.RoomShelfStore
 import io.github.omochice.mochifolium.data.SafStorage
 import io.github.omochice.mochifolium.reader.ReaderDependencies
 import io.github.omochice.mochifolium.readium.BookSource
+import io.github.omochice.mochifolium.shelf.CoverCache
+import io.github.omochice.mochifolium.shelf.CoverFiles
 import io.github.omochice.mochifolium.shelf.FolderSync
 import io.github.omochice.mochifolium.shelf.ShelfRepository
 import io.github.omochice.mochifolium.shelf.ShelfStore
@@ -91,9 +92,8 @@ class MochifoliumApp : Application(), ReaderDependencies, SmbDependencies {
     // Kept under filesDir rather than cacheDir because the database stores these paths.
     // The system may clear cacheDir at any time, which would leave the shelf pointing at nothing.
     val coverCache: CoverCache by lazy {
-        CoverCache(File(filesDir, "covers"), shelfStore, bookFiles::isReady) {
-            bookSource.cover(it, COVER_SIZE)
-        }
+        val files = CoverFiles(File(filesDir, "covers")) { bookSource.cover(it, COVER_SIZE) }
+        CoverCache(shelfStore, bookFiles::isReady, files::draw)
     }
 
     private companion object {

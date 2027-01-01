@@ -1,9 +1,6 @@
-package io.github.omochice.mochifolium.cover
+package io.github.omochice.mochifolium.shelf
 
-import android.graphics.Bitmap
 import io.github.omochice.mochifolium.book.Book
-import io.github.omochice.mochifolium.shelf.ShelfStore
-import java.io.File
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -12,15 +9,14 @@ import kotlinx.coroutines.sync.withLock
  *
  * The shelf shows these files so that it never has to open a book.
  *
- * @param directory where the cover files are written.
  * @param isReady tells whether the book can be opened without waiting for its file.
- * @param render returns the cover of the book, or null when it has none or cannot be opened.
+ * @param draw stores the cover of the book and returns the path of the file, or null when the book
+ *   has none or cannot be opened.
  */
 class CoverCache(
-    private val directory: File,
     private val store: ShelfStore,
     private val isReady: suspend (Book) -> Boolean = { true },
-    private val render: suspend (Book) -> Bitmap?,
+    private val draw: suspend (Book) -> String?,
 ) {
     private val mutex = Mutex()
 
@@ -38,23 +34,8 @@ class CoverCache(
             .findShownBooksWithoutCover()
             .filter { it.id !in failedBookIds && isReady(it) }
             .forEach { book ->
-                val cover = render(book)
-                if (cover == null) {
-                    failedBookIds += book.id
-                } else {
-                    store.saveCoverPath(book.id, write(book.id, cover).path)
-                }
+                val path = draw(book)
+                if (path == null) failedBookIds += book.id else store.saveCoverPath(book.id, path)
             }
-    }
-
-    private fun write(bookId: Long, cover: Bitmap): File {
-        directory.mkdirs()
-        val file = File(directory, "$bookId.jpg")
-        file.outputStream().use { cover.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
-        return file
-    }
-
-    private companion object {
-        const val JPEG_QUALITY = 85
     }
 }

@@ -1,4 +1,4 @@
-package io.github.omochice.mochifolium.cover
+package io.github.omochice.mochifolium.shelf
 
 import android.graphics.Bitmap
 import androidx.room.Room
@@ -9,7 +9,6 @@ import io.github.omochice.mochifolium.book.NewBook
 import io.github.omochice.mochifolium.data.AppDatabase
 import io.github.omochice.mochifolium.data.RoomShelfStore
 import io.github.omochice.mochifolium.data.shelf
-import io.github.omochice.mochifolium.shelf.ShelfRepository
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -91,7 +90,7 @@ class CoverCacheTest {
     fun `a book that is not ready is left alone until it is`() = runTest {
         val bookId = shelf.addBook(sampleBook())
         var isReady = false
-        val cache = CoverCache(folder.root, store, { isReady }) { sampleBitmap() }
+        val cache = CoverCache(store, { isReady }, filesRendering { sampleBitmap() }::draw)
 
         cache.fillMissing()
         assertNull(coverPathOf(bookId))
@@ -102,7 +101,10 @@ class CoverCacheTest {
     }
 
     private fun cacheRendering(render: () -> Bitmap?) =
-        CoverCache(folder.root, store) { book: Book ->
+        CoverCache(store, draw = filesRendering(render)::draw)
+
+    private fun filesRendering(render: () -> Bitmap?) =
+        CoverFiles(folder.root) { book: Book ->
             rendered += book.id
             render()
         }
