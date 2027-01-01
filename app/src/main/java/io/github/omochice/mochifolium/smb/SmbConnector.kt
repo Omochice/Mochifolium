@@ -16,6 +16,14 @@ class SmbLogin(val address: String, val user: String, val password: String)
  * @param path separated by `/`; empty for the shared folder itself.
  */
 data class SmbPath(val share: String, val path: String = "") {
+    /** The last part of the path, or the name of the shared folder itself. */
+    val name: String
+        get() = path.substringAfterLast('/').ifEmpty { share }
+
+    /** The folder one level up, or null at the shared folder itself. */
+    val parent: SmbPath?
+        get() = if (path.isEmpty()) null else copy(path = path.substringBeforeLast('/', ""))
+
     /** The entry called [name] directly in this folder. */
     fun child(name: String): SmbPath = copy(path = if (path.isEmpty()) name else "$path/$name")
 }

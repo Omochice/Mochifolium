@@ -31,9 +31,7 @@ import io.github.omochice.mochifolium.theme.LeafTheme
 class NetworkFolderActivity : ComponentActivity() {
     private val viewModel: NetworkFolderViewModel by viewModels {
         val app = application as MochifoliumApp
-        viewModelFactory {
-            initializer { NetworkFolderViewModel(app.smbServers, app.smbConnector, app.folderSync) }
-        }
+        viewModelFactory { initializer { NetworkFolderViewModel(app.smbFolders) } }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

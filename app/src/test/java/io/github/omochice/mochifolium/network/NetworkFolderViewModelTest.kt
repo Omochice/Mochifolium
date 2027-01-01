@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.book.BookFiles
+import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.data.AppDatabase
 import io.github.omochice.mochifolium.data.BookRepository
 import io.github.omochice.mochifolium.data.FolderSync
@@ -13,6 +14,7 @@ import io.github.omochice.mochifolium.smb.BookCopies
 import io.github.omochice.mochifolium.smb.FakeNas
 import io.github.omochice.mochifolium.smb.MemoryPasswordStore
 import io.github.omochice.mochifolium.smb.MemoryServerStore
+import io.github.omochice.mochifolium.smb.SmbFolders
 import io.github.omochice.mochifolium.smb.SmbLogin
 import io.github.omochice.mochifolium.smb.SmbPath
 import io.github.omochice.mochifolium.smb.SmbServers
@@ -52,7 +54,10 @@ class NetworkFolderViewModelTest {
     private val shelf = ShelfRepository(database.shelfDao(), BookRepository(database.bookDao()))
     private val viewModel by lazy {
         val storage = SmbStorage(servers, nas, BookCopies(folder.root, Long.MAX_VALUE))
-        NetworkFolderViewModel(servers, nas, FolderSync(shelf, BookFiles { storage }))
+        val sync = FolderSync(shelf, BookFiles { storage })
+        NetworkFolderViewModel(
+            SmbFolders(servers, nas) { uri, name -> sync.add(uri, name, BookSourceType.SMB) }
+        )
     }
 
     @Before
