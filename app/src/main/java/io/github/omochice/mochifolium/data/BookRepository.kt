@@ -1,5 +1,6 @@
 package io.github.omochice.mochifolium.data
 
+import io.github.omochice.mochifolium.book.Book
 import io.github.omochice.mochifolium.book.NewBook
 import kotlinx.coroutines.flow.Flow
 import org.json.JSONObject
@@ -54,14 +55,14 @@ class BookRepository(
     suspend fun removeBook(bookId: Long) = dao.deleteBook(bookId)
 
     /** @return the book, or null when it is not on the shelf. */
-    suspend fun findBook(bookId: Long): BookEntity? = dao.findBook(bookId)
+    suspend fun findBook(bookId: Long): Book? = dao.findBook(bookId)?.toBook()
 
     /** @return every book that is shown on the shelf. */
-    suspend fun findShownBooks(): List<BookEntity> = dao.findShownBooks()
+    suspend fun findShownBooks(): List<Book> = dao.findShownBooks().map { it.toBook() }
 
     /** @return the books whose cover has not been stored yet. */
-    suspend fun findBooksWithoutCover(): List<BookEntity> =
-        findShownBooks().filter { it.coverPath == null }
+    suspend fun findBooksWithoutCover(): List<Book> =
+        dao.findShownBooks().filter { it.coverPath == null }.map { it.toBook() }
 
     /** Records where the cover image of the book is stored. */
     suspend fun saveCoverPath(bookId: Long, coverPath: String) =

@@ -6,12 +6,12 @@ import android.os.ParcelFileDescriptor
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.FakeStorage
+import io.github.omochice.mochifolium.book.Book
 import io.github.omochice.mochifolium.book.BookSourceType
+import io.github.omochice.mochifolium.book.BookStorage
 import io.github.omochice.mochifolium.book.NewBook
 import io.github.omochice.mochifolium.data.AppDatabase
-import io.github.omochice.mochifolium.data.BookEntity
 import io.github.omochice.mochifolium.data.BookRepository
-import io.github.omochice.mochifolium.data.BookStorage
 import io.github.omochice.mochifolium.data.SafStorage
 import io.github.omochice.mochifolium.readium.BookSource
 import java.io.File
@@ -207,10 +207,9 @@ private class SlowStorage : BookStorage {
 
     override suspend fun scan(folderUri: String): List<NewBook>? = null
 
-    override suspend fun isReady(book: BookEntity): Boolean =
-        started.isCompleted && file.await() != null
+    override suspend fun isReady(book: Book): Boolean = started.isCompleted && file.await() != null
 
-    override suspend fun locate(book: BookEntity, onProgress: (Float) -> Unit): String? {
+    override suspend fun locate(book: Book, onProgress: (Float) -> Unit): String? {
         downloads++
         started.complete(onProgress)
         return file.await()?.let { Uri.fromFile(it).toString() }

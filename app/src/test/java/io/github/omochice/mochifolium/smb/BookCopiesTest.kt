@@ -1,7 +1,7 @@
 package io.github.omochice.mochifolium.smb
 
+import io.github.omochice.mochifolium.book.Book
 import io.github.omochice.mochifolium.book.BookSourceType
-import io.github.omochice.mochifolium.data.BookEntity
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.test.runTest
@@ -81,7 +81,7 @@ class BookCopiesTest {
         assertNull(copies.findAny(book(1)))
     }
 
-    private suspend fun store(book: BookEntity, bytes: Int): File = later {
+    private suspend fun store(book: Book, bytes: Int): File = later {
         copies.store(book) { it.writeBytes(ByteArray(bytes)) }
     }
 
@@ -91,14 +91,12 @@ class BookCopiesTest {
     }
 
     private fun book(id: Long, revision: String = "1") =
-        BookEntity(
+        Book(
             id = id,
             uri = "smb://1/books/$id.pdf",
             sourceType = BookSourceType.SMB,
             mediaType = "application/pdf",
             title = "$id",
-            coverPath = null,
-            addedAt = 0,
             revision = revision,
         )
 }

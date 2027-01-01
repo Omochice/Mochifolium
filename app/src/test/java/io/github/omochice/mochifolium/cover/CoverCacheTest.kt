@@ -3,12 +3,14 @@ package io.github.omochice.mochifolium.cover
 import android.graphics.Bitmap
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import io.github.omochice.mochifolium.book.Book
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.NewBook
 import io.github.omochice.mochifolium.data.AppDatabase
-import io.github.omochice.mochifolium.data.BookEntity
 import io.github.omochice.mochifolium.data.BookRepository
+import io.github.omochice.mochifolium.data.ShelfRepository
 import java.io.File
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -97,12 +99,18 @@ class CoverCacheTest {
     }
 
     private fun cacheRendering(render: () -> Bitmap?) =
-        CoverCache(folder.root, repository) { book: BookEntity ->
+        CoverCache(folder.root, repository) { book: Book ->
             rendered += book.id
             render()
         }
 
-    private suspend fun coverPathOf(bookId: Long): String? = repository.findBook(bookId)?.coverPath
+    private suspend fun coverPathOf(bookId: Long): String? =
+        ShelfRepository(database.shelfDao(), repository)
+            .observeShelf()
+            .first()
+            .books
+            .single { it.id == bookId }
+            .coverPath
 
     private fun sampleBook() =
         NewBook(

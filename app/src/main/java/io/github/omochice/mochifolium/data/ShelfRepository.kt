@@ -1,5 +1,6 @@
 package io.github.omochice.mochifolium.data
 
+import io.github.omochice.mochifolium.book.Book
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.NewBook
 import kotlinx.coroutines.flow.Flow
@@ -16,7 +17,7 @@ class ShelfRepository(
     private val dao: ShelfDao,
     private val books: BookRepository,
     private val clock: () -> Long = System::currentTimeMillis,
-    private val isReady: suspend (BookEntity) -> Boolean = { true },
+    private val isReady: suspend (Book) -> Boolean = { true },
 ) {
     // Kept in memory, because a copy can be gone after the backup of the device was restored.
     private val unreadyBookIds = MutableStateFlow(emptySet<Long>())

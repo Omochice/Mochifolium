@@ -5,6 +5,8 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import android.util.Log
+import io.github.omochice.mochifolium.book.Book
+import io.github.omochice.mochifolium.book.BookStorage
 import io.github.omochice.mochifolium.book.NewBook
 
 /** Reads books granted through the Storage Access Framework. */
@@ -25,9 +27,9 @@ class SafStorage(private val resolver: ContentResolver) : BookStorage {
         }
     }
 
-    override suspend fun isReady(book: BookEntity): Boolean = true
+    override suspend fun isReady(book: Book): Boolean = true
 
-    override suspend fun locate(book: BookEntity, onProgress: (Float) -> Unit): String = book.uri
+    override suspend fun locate(book: Book, onProgress: (Float) -> Unit): String = book.uri
 
     // One query per directory, because DocumentFile.listFiles() queries again for every file.
     private fun walk(treeUri: Uri, documentId: String, dir: String, into: MutableList<NewBook>) {

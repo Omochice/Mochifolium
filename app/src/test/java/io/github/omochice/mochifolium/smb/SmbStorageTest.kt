@@ -4,10 +4,10 @@ import android.content.Context
 import android.net.Uri
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import io.github.omochice.mochifolium.book.Book
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.NewBook
 import io.github.omochice.mochifolium.data.AppDatabase
-import io.github.omochice.mochifolium.data.BookEntity
 import java.io.File
 import javax.crypto.KeyGenerator
 import kotlinx.coroutines.test.runTest
@@ -153,20 +153,18 @@ class SmbStorageTest {
         return storage.scan(SmbUri(serverId, SmbPath(FakeNas.SHARE)).toString())
     }
 
-    private suspend fun onlyBook(): BookEntity {
+    private suspend fun onlyBook(): Book {
         val found = checkNotNull(scan()).single()
-        return BookEntity(
+        return Book(
             id = 1,
             uri = found.uri,
             sourceType = BookSourceType.SMB,
             mediaType = found.mediaType,
             title = found.title,
-            coverPath = null,
-            addedAt = 0,
             revision = found.revision,
         )
     }
 
-    private suspend fun read(book: BookEntity): String? =
+    private suspend fun read(book: Book): String? =
         storage.locate(book) {}?.let { File(checkNotNull(Uri.parse(it).path)).readText() }
 }

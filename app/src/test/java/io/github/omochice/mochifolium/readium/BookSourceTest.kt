@@ -5,8 +5,8 @@ import android.graphics.Bitmap
 import android.util.Size
 import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.FakeStorage
+import io.github.omochice.mochifolium.book.Book
 import io.github.omochice.mochifolium.book.BookSourceType
-import io.github.omochice.mochifolium.data.BookEntity
 import io.github.omochice.mochifolium.data.SafStorage
 import java.io.FileNotFoundException
 import kotlinx.coroutines.test.runTest
@@ -37,14 +37,13 @@ class BookSourceTest {
     }
 
     private fun storedBook() =
-        BookEntity(
+        Book(
             id = 1,
             uri = "content://$AUTHORITY/book.pdf",
             sourceType = BookSourceType.LOCAL_SAF,
             mediaType = "application/pdf",
             title = "book",
-            coverPath = null,
-            addedAt = 0,
+            revision = null,
         )
 
     private companion object {
