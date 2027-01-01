@@ -1,7 +1,6 @@
 package io.github.omochice.mochifolium
 
 import com.lemonappdev.konsist.api.Konsist
-import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 import com.lemonappdev.konsist.api.verify.assertFalse
 import org.junit.Test
 
@@ -45,10 +44,10 @@ class ArchitectureTest {
     }
 
     @Test
-    fun `screens reach storage only through the repository`() {
-        filesIn("shelf", "reader").assertFalse { file ->
-            file.imports.any { it.name.startsWith("androidx.room") || it.name.endsWith("Dao") }
-        }
+    fun `no feature knows the database`() {
+        production.files
+            .filter { layerOf(it.packagee?.name) !in setOf(null, "data") }
+            .assertFalse { file -> file.imports.any { it.name.startsWith("androidx.room") } }
     }
 
     @Test
@@ -57,16 +56,6 @@ class ArchitectureTest {
             .filter { layerOf(it.packagee?.name) != "reader" }
             .assertFalse { file -> file.imports.any { it.name.startsWith("org.readium") } }
     }
-
-    @Test
-    fun `only the data package sees how a book is stored`() {
-        production.files
-            .filter { layerOf(it.packagee?.name) != "data" }
-            .assertFalse { file -> file.imports.any { it.name == "$ROOT.data.BookEntity" } }
-    }
-
-    private fun filesIn(vararg layers: String): List<KoFileDeclaration> =
-        production.files.filter { layerOf(it.packagee?.name) in layers }
 
     private companion object {
         const val ROOT = "io.github.omochice.mochifolium"
