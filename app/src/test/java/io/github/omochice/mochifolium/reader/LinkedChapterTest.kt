@@ -1,7 +1,6 @@
 package io.github.omochice.mochifolium.reader
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.readium.r2.shared.publication.Link
@@ -15,7 +14,7 @@ import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
-class ChapterTest {
+class LinkedChapterTest {
     @Test
     fun `nested chapters are listed in reading order with their depth`() {
         val chapters =
@@ -56,46 +55,6 @@ class ChapterTest {
                 .chapters()
 
         assertEquals(listOf(null, null, 3), chapters.map { it.target?.order })
-    }
-
-    @Test
-    fun `the current chapter is the last one that started in an earlier file`() {
-        val chapters =
-            epub(link("a.xhtml", "One"), link("a.xhtml#x", "Two"), link("c.xhtml", "Three"))
-                .chapters()
-
-        assertEquals("Two", chapters.currentAt(order = 1) { false }?.title)
-    }
-
-    @Test
-    fun `chapters of the current file count only once they are reached`() {
-        val chapters =
-            epub(link("a.xhtml", "One"), link("b.xhtml#x", "Two"), link("b.xhtml#y", "Three"))
-                .chapters()
-
-        assertEquals("One", chapters.currentAt(order = 1) { false }?.title)
-        assertEquals("Two", chapters.currentAt(order = 1) { it.anchor == "x" }?.title)
-        assertEquals("Three", chapters.currentAt(order = 1) { true }?.title)
-    }
-
-    @Test
-    fun `there is no current chapter before the first one`() {
-        assertNull(epub(link("b.xhtml", "One")).chapters().currentAt(order = 0) { true })
-    }
-
-    @Test
-    fun `the first of several chapters on one page of a PDF is the current one`() {
-        val chapters =
-            pdf(
-                    link("book.pdf#page=1", "One"),
-                    link("book.pdf#page=3", "Two"),
-                    link("book.pdf#page=3", "Three"),
-                )
-                .chapters()
-
-        assertEquals("One", chapters.currentOnPage(2)?.title)
-        assertEquals("Two", chapters.currentOnPage(3)?.title)
-        assertEquals("Three", chapters.currentOnPage(4)?.title)
     }
 
     private fun Publication.chapters() = linkedChapters().map { it.chapter }
