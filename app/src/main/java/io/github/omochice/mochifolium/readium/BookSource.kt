@@ -5,9 +5,9 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
 import android.util.Size
-import io.github.omochice.mochifolium.data.BookEntity
-import io.github.omochice.mochifolium.data.BookSourceType
-import io.github.omochice.mochifolium.data.BookStorage
+import io.github.omochice.mochifolium.book.Book
+import io.github.omochice.mochifolium.book.BookSourceType
+import io.github.omochice.mochifolium.book.BookStorage
 import java.io.IOException
 import org.readium.adapter.pdfium.document.PdfiumDocumentFactory
 import org.readium.r2.shared.publication.Publication
@@ -43,20 +43,20 @@ class BookSource(
         )
 
     /** @return whether [open] can start without waiting for the file. */
-    suspend fun isReady(book: BookEntity): Boolean = storageOf(book.sourceType).isReady(book)
+    suspend fun isReady(book: Book): Boolean = storageOf(book.sourceType).isReady(book)
 
     /**
      * @param onProgress receives how much of the wait for the file is over, from 0.0 to 1.0.
      * @return the publication, or null when the file is missing or cannot be parsed.
      */
-    suspend fun open(book: BookEntity, onProgress: (Float) -> Unit = {}): Publication? =
+    suspend fun open(book: Book, onProgress: (Float) -> Unit = {}): Publication? =
         urlOf(book, onProgress)?.let { retrieve(it) }?.let { openAsset(it) }
 
     /**
      * @param maxSize the largest size to return, in pixels.
      * @return the cover of the book, or null when it has none or cannot be opened.
      */
-    suspend fun cover(book: BookEntity, maxSize: Size): Bitmap? =
+    suspend fun cover(book: Book, maxSize: Size): Bitmap? =
         open(book)?.let { publication ->
             try {
                 publication.coverFitting(maxSize)
@@ -65,7 +65,7 @@ class BookSource(
             }
         }
 
-    private suspend fun urlOf(book: BookEntity, onProgress: (Float) -> Unit): AbsoluteUrl? =
+    private suspend fun urlOf(book: Book, onProgress: (Float) -> Unit): AbsoluteUrl? =
         storageOf(book.sourceType).locate(book, onProgress)?.let { Uri.parse(it).toAbsoluteUrl() }
 
     // Readium lets the exceptions of the storage through instead of returning them as errors.

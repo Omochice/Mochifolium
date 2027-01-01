@@ -2,7 +2,7 @@ package io.github.omochice.mochifolium.network
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.omochice.mochifolium.data.BookSourceType
+import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.data.FolderSync
 import io.github.omochice.mochifolium.smb.SmbConnector
 import io.github.omochice.mochifolium.smb.SmbLogin

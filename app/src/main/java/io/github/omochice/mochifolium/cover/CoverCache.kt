@@ -1,7 +1,7 @@
 package io.github.omochice.mochifolium.cover
 
 import android.graphics.Bitmap
-import io.github.omochice.mochifolium.data.BookEntity
+import io.github.omochice.mochifolium.book.Book
 import io.github.omochice.mochifolium.data.BookRepository
 import java.io.File
 import kotlinx.coroutines.sync.Mutex
@@ -19,8 +19,8 @@ import kotlinx.coroutines.sync.withLock
 class CoverCache(
     private val directory: File,
     private val repository: BookRepository,
-    private val isReady: suspend (BookEntity) -> Boolean = { true },
-    private val render: suspend (BookEntity) -> Bitmap?,
+    private val isReady: suspend (Book) -> Boolean = { true },
+    private val render: suspend (Book) -> Bitmap?,
 ) {
     private val mutex = Mutex()
 

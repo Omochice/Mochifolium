@@ -5,8 +5,10 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import io.github.omochice.mochifolium.book.Book
+import io.github.omochice.mochifolium.book.BookSourceType
 
-/** A book on the shelf, identified independently of where its file lives. */
+/** The stored form of [Book]. */
 @Entity(
     tableName = "books",
     foreignKeys =
@@ -50,11 +52,12 @@ data class BookEntity(
     @ColumnInfo(defaultValue = "NULL") val revision: String? = null,
 )
 
-/** Where a book's file is read from. */
-enum class BookSourceType {
-    /** A document granted through the Storage Access Framework with a persistable permission. */
-    LOCAL_SAF,
-
-    /** A file in a shared folder of a server, reached through SMB. */
-    SMB,
-}
+internal fun BookEntity.toBook(): Book =
+    Book(
+        id = id,
+        uri = uri,
+        sourceType = sourceType,
+        mediaType = mediaType,
+        title = title,
+        revision = revision,
+    )

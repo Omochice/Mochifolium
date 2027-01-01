@@ -1,6 +1,6 @@
 package io.github.omochice.mochifolium.smb
 
-import io.github.omochice.mochifolium.data.BookEntity
+import io.github.omochice.mochifolium.book.Book
 import java.io.File
 import java.io.IOException
 
@@ -18,10 +18,10 @@ class BookCopies(
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     /** @return the copy of the current content of the book, or null when there is none. */
-    fun find(book: BookEntity): File? = fileOf(book).takeIf { it.isFile }
+    fun find(book: Book): File? = fileOf(book).takeIf { it.isFile }
 
     /** @return a copy of any content the book has had, or null when there is none. */
-    fun findAny(book: BookEntity): File? = copiesOf(book).firstOrNull()
+    fun findAny(book: Book): File? = copiesOf(book).firstOrNull()
 
     /** Puts off the removal of the copy. */
     fun markUsed(copy: File) {
@@ -33,7 +33,7 @@ class BookCopies(
      *
      * Nothing is kept when [write] fails.
      */
-    suspend fun store(book: BookEntity, write: suspend (File) -> Unit): File {
+    suspend fun store(book: Book, write: suspend (File) -> Unit): File {
         directory.mkdirs()
         val unfinished = File(directory, "${book.id}$UNFINISHED_SUFFIX")
         val copy = fileOf(book)
@@ -62,11 +62,11 @@ class BookCopies(
             }
     }
 
-    private fun copiesOf(book: BookEntity): List<File> =
+    private fun copiesOf(book: Book): List<File> =
         filesIn(directory).filter { it.name.startsWith("${book.id}-") }
 
     // The extension tells Readium the format without looking into the file.
-    private fun fileOf(book: BookEntity): File {
+    private fun fileOf(book: Book): File {
         val extension = if (book.mediaType == "application/pdf") "pdf" else "epub"
         return File(directory, "${book.id}-${book.revision}.$extension")
     }

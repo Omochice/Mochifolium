@@ -3,11 +3,11 @@ package io.github.omochice.mochifolium
 import android.app.Application
 import android.util.Size
 import androidx.room.Room
+import io.github.omochice.mochifolium.book.BookSourceType
+import io.github.omochice.mochifolium.book.BookStorage
 import io.github.omochice.mochifolium.cover.CoverCache
 import io.github.omochice.mochifolium.data.AppDatabase
 import io.github.omochice.mochifolium.data.BookRepository
-import io.github.omochice.mochifolium.data.BookSourceType
-import io.github.omochice.mochifolium.data.BookStorage
 import io.github.omochice.mochifolium.data.FolderSync
 import io.github.omochice.mochifolium.data.SafStorage
 import io.github.omochice.mochifolium.data.ShelfRepository

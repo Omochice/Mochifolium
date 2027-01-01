@@ -43,6 +43,7 @@ jobs:
               - gradlew.bat
               - app/**/*
               - baselineprofile/**/*
+              - core/**/*
               - config/**/*
               - flake.nix
               - flake.lock
@@ -92,7 +93,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-${{ github.job }}-
             ${{ runner.os }}-gradle-
-      - run: nix develop --command ./gradlew :app:lint :app:detektDebug :app:detektDebugUnitTest
+      - run: nix develop --command ./gradlew :app:lint :app:detektDebug :app:detektDebugUnitTest :core:detektMain :core:detektTest
       - name: Save Gradle cache
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.gradle-cache.outputs.cache-hit != 'true' }}
@@ -105,7 +106,9 @@ jobs:
         if: always()
         with:
           name: lint-reports
-          path: app/build/reports/
+          path: |
+            app/build/reports/
+            core/build/reports/
   test-android:
     timeout-minutes: 30
     name: Test Android code
@@ -133,7 +136,7 @@ jobs:
             ${{ runner.os }}-gradle-${{ github.job }}-
             ${{ runner.os }}-gradle-
       - name: Run unit tests
-        run: nix develop --command ./gradlew testDebugUnitTest
+        run: nix develop --command ./gradlew testDebugUnitTest :core:test
       - name: Save Gradle cache
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.gradle-cache.outputs.cache-hit != 'true' }}
@@ -146,7 +149,9 @@ jobs:
         if: always()
         with:
           name: reports
-          path: app/build/reports/
+          path: |
+            app/build/reports/
+            core/build/reports/
   build-apk:
     timeout-minutes: 20
     name: Build Android APK

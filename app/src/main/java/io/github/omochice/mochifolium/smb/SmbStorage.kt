@@ -2,10 +2,10 @@ package io.github.omochice.mochifolium.smb
 
 import android.net.Uri
 import android.util.Log
-import io.github.omochice.mochifolium.data.BookEntity
-import io.github.omochice.mochifolium.data.BookSourceType
-import io.github.omochice.mochifolium.data.BookStorage
-import io.github.omochice.mochifolium.data.NewBook
+import io.github.omochice.mochifolium.book.Book
+import io.github.omochice.mochifolium.book.BookSourceType
+import io.github.omochice.mochifolium.book.BookStorage
+import io.github.omochice.mochifolium.book.NewBook
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -36,10 +36,10 @@ class SmbStorage(
         }
     }
 
-    override suspend fun isReady(book: BookEntity): Boolean =
+    override suspend fun isReady(book: Book): Boolean =
         withContext(ioDispatcher) { copies.find(book) != null }
 
-    override suspend fun locate(book: BookEntity, onProgress: (Float) -> Unit): String? =
+    override suspend fun locate(book: Book, onProgress: (Float) -> Unit): String? =
         withContext(ioDispatcher) {
             val copy = mutex.withLock {
                 try {
@@ -56,7 +56,7 @@ class SmbStorage(
             }
         }
 
-    private suspend fun download(book: BookEntity, onProgress: (Float) -> Unit): File {
+    private suspend fun download(book: Book, onProgress: (Float) -> Unit): File {
         val uri = SmbUri.parse(book.uri)
         return copies.store(book) { file ->
             withLogin(uri.serverId) { it.download(uri.path, file, onProgress) }

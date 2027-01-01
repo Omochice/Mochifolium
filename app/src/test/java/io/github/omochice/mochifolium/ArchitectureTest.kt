@@ -36,6 +36,13 @@ class ArchitectureTest {
         }
     }
 
+    @Test
+    fun `only the data package sees how a book is stored`() {
+        production.files
+            .filter { layerOf(it.packagee?.name) != "data" }
+            .assertFalse { file -> file.imports.any { it.name == "$ROOT.data.BookEntity" } }
+    }
+
     private fun filesIn(vararg layers: String): List<KoFileDeclaration> =
         production.files.filter { layerOf(it.packagee?.name) in layers }
 
@@ -49,13 +56,14 @@ class ArchitectureTest {
          */
         val ALLOWED_DEPENDENCIES: Map<String?, Set<String>> =
             mapOf(
-                "cover" to setOf("data"),
-                "data" to emptySet(),
-                "library" to setOf("data"),
-                "network" to setOf("data", "smb", "theme"),
-                "readium" to setOf("data"),
-                "reader" to setOf("data", "readium", "theme"),
-                "smb" to setOf("data"),
+                "book" to emptySet(),
+                "cover" to setOf("book", "data"),
+                "data" to setOf("book"),
+                "library" to setOf("book", "data"),
+                "network" to setOf("book", "data", "smb", "theme"),
+                "readium" to setOf("book"),
+                "reader" to setOf("book", "data", "readium", "theme"),
+                "smb" to setOf("book", "data"),
                 "theme" to emptySet(),
             )
 

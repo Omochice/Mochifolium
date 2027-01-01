@@ -8,6 +8,10 @@ import android.provider.DocumentsContract.Document
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.FakeStorage
+import io.github.omochice.mochifolium.book.Book
+import io.github.omochice.mochifolium.book.BookSourceType
+import io.github.omochice.mochifolium.book.BookStorage
+import io.github.omochice.mochifolium.book.NewBook
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -122,7 +126,7 @@ private class RecordingStorage(private val onScan: () -> Unit) : BookStorage {
         return emptyList()
     }
 
-    override suspend fun isReady(book: BookEntity): Boolean = true
+    override suspend fun isReady(book: Book): Boolean = true
 
-    override suspend fun locate(book: BookEntity, onProgress: (Float) -> Unit): String? = null
+    override suspend fun locate(book: Book, onProgress: (Float) -> Unit): String? = null
 }

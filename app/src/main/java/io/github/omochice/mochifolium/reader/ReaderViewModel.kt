@@ -2,7 +2,7 @@ package io.github.omochice.mochifolium.reader
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.omochice.mochifolium.data.BookEntity
+import io.github.omochice.mochifolium.book.Book
 import io.github.omochice.mochifolium.data.BookRepository
 import io.github.omochice.mochifolium.readium.BookSource
 import kotlinx.coroutines.Deferred
@@ -85,7 +85,7 @@ class ReaderViewModel(
         else OpenedBook(publication, repository.loadLocator(bookId)).also { opened = it }
     }
 
-    private suspend fun failureOf(book: BookEntity): OpenFailure =
+    private suspend fun failureOf(book: Book): OpenFailure =
         if (bookSource.isReady(book)) OpenFailure.UNREADABLE else OpenFailure.NOT_DOWNLOADED
 
     // Parts arrive in parallel, so a smaller number may be reported after a larger one.
