@@ -31,13 +31,6 @@ enum class OpenFailure : OpenResult {
     NOT_DOWNLOADED,
 }
 
-/**
- * A download that has to finish before the book opens.
- *
- * @param progress from 0.0 to 1.0, or null before the first part has arrived.
- */
-data class Download(val title: String, val progress: Float? = null)
-
 /** Opens one book and records how far it has been read. */
 class ReaderViewModel(
     private val bookId: Long,
@@ -88,10 +81,7 @@ class ReaderViewModel(
     private suspend fun failureOf(book: Book): OpenFailure =
         if (bookSource.isReady(book)) OpenFailure.UNREADABLE else OpenFailure.NOT_DOWNLOADED
 
-    // Parts arrive in parallel, so a smaller number may be reported after a larger one.
-    private fun onDownloaded(progress: Float) = _download.update {
-        it?.copy(progress = maxOf(progress, it.progress ?: 0f))
-    }
+    private fun onDownloaded(progress: Float) = _download.update { it?.reaching(progress) }
 
     /** Records [locator] as the current reading position. */
     fun onLocatorChanged(locator: Locator) {
