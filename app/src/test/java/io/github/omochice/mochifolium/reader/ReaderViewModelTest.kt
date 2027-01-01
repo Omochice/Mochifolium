@@ -54,6 +54,10 @@ class ReaderViewModelTest {
     private val database =
         Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
             .allowMainThreadQueries()
+            // Not on threads of its own, where a save left over from a test could still be writing
+            // while
+            // the database is closed.
+            .setQueryExecutor { it.run() }
             .build()
     private val store = RoomReaderStore(database.bookDao())
     private val shelf = database.shelf()
