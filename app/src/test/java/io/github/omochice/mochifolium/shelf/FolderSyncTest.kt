@@ -13,8 +13,8 @@ import io.github.omochice.mochifolium.book.BookFiles
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.BookStorage
 import io.github.omochice.mochifolium.book.NewBook
+import io.github.omochice.mochifolium.book.SafStorage
 import io.github.omochice.mochifolium.data.AppDatabase
-import io.github.omochice.mochifolium.data.SafStorage
 import io.github.omochice.mochifolium.data.shelf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest

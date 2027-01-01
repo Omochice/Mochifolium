@@ -1,15 +1,9 @@
-package io.github.omochice.mochifolium.library
+package io.github.omochice.mochifolium.shelf
 
 import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.omochice.mochifolium.data.SafBookImporter
-import io.github.omochice.mochifolium.shelf.Shelf
-import io.github.omochice.mochifolium.shelf.ShelfItem
-import io.github.omochice.mochifolium.shelf.ShelfLocation
-import io.github.omochice.mochifolium.shelf.ShelfRepository
-import io.github.omochice.mochifolium.shelf.ShelfSync
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

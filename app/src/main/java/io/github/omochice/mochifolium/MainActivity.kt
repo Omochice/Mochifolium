@@ -11,9 +11,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import io.github.omochice.mochifolium.library.LibraryRoute
-import io.github.omochice.mochifolium.library.LibraryViewModel
 import io.github.omochice.mochifolium.reader.ReaderActivity
+import io.github.omochice.mochifolium.shelf.LibraryRoute
+import io.github.omochice.mochifolium.shelf.LibraryViewModel
 import io.github.omochice.mochifolium.smb.NetworkFolderActivity
 import io.github.omochice.mochifolium.theme.LeafTheme
 
