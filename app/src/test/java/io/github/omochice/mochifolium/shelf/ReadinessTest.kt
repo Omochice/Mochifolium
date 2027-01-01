@@ -6,7 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.NewBook
 import io.github.omochice.mochifolium.data.AppDatabase
-import io.github.omochice.mochifolium.data.BookRepository
+import io.github.omochice.mochifolium.data.shelf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -26,12 +26,10 @@ class ReadinessTest {
             )
             .allowMainThreadQueries()
             .build()
-    private val books = BookRepository(database.bookDao())
     private val downloaded = mutableSetOf<Long>()
-    private val shelf =
-        ShelfRepository(database.shelfDao(), books) {
-            it.sourceType == BookSourceType.LOCAL_SAF || it.id in downloaded
-        }
+    private val shelf = database.shelf {
+        it.sourceType == BookSourceType.LOCAL_SAF || it.id in downloaded
+    }
 
     @After
     fun tearDown() {
@@ -40,8 +38,8 @@ class ReadinessTest {
 
     @Test
     fun `the shelf tells which books still have to be downloaded`() = runTest {
-        books.addBook(book("device", BookSourceType.LOCAL_SAF))
-        val remoteId = books.addBook(book("remote", BookSourceType.SMB))
+        shelf.addBook(book("device", BookSourceType.LOCAL_SAF))
+        val remoteId = shelf.addBook(book("remote", BookSourceType.SMB))
 
         shelf.refreshReadiness()
         assertEquals(setOf(remoteId), shelf.observeShelf().first().unreadyBookIds)

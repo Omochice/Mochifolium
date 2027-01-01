@@ -2,7 +2,7 @@ package io.github.omochice.mochifolium.cover
 
 import android.graphics.Bitmap
 import io.github.omochice.mochifolium.book.Book
-import io.github.omochice.mochifolium.data.BookRepository
+import io.github.omochice.mochifolium.shelf.ShelfStore
 import java.io.File
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -18,7 +18,7 @@ import kotlinx.coroutines.sync.withLock
  */
 class CoverCache(
     private val directory: File,
-    private val repository: BookRepository,
+    private val store: ShelfStore,
     private val isReady: suspend (Book) -> Boolean = { true },
     private val render: suspend (Book) -> Bitmap?,
 ) {
@@ -34,15 +34,15 @@ class CoverCache(
      * Books that are not ready are left out, or this would download the whole library.
      */
     suspend fun fillMissing() = mutex.withLock {
-        repository
-            .findBooksWithoutCover()
+        store
+            .findShownBooksWithoutCover()
             .filter { it.id !in failedBookIds && isReady(it) }
             .forEach { book ->
                 val cover = render(book)
                 if (cover == null) {
                     failedBookIds += book.id
                 } else {
-                    repository.saveCoverPath(book.id, write(book.id, cover).path)
+                    store.saveCoverPath(book.id, write(book.id, cover).path)
                 }
             }
     }

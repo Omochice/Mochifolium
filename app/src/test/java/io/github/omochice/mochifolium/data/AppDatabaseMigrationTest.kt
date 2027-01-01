@@ -5,7 +5,6 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.book.BookSourceType
-import io.github.omochice.mochifolium.shelf.ShelfRepository
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -39,8 +38,7 @@ class AppDatabaseMigrationTest {
         createVersion1WithOneReadBook()
 
         val database = Room.databaseBuilder(context, AppDatabase::class.java, NAME).build()
-        val books = BookRepository(database.bookDao())
-        val shelf = ShelfRepository(database.shelfDao(), books).observeShelf().first()
+        val shelf = database.shelf().observeShelf().first()
         database.close()
 
         assertEquals(listOf("Software Design"), shelf.books.map { it.title })

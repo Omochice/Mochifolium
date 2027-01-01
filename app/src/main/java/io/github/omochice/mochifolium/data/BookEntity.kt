@@ -7,6 +7,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import io.github.omochice.mochifolium.book.Book
 import io.github.omochice.mochifolium.book.BookSourceType
+import io.github.omochice.mochifolium.shelf.KeptBook
 
 /** The stored form of [Book]. */
 @Entity(
@@ -61,3 +62,5 @@ internal fun BookEntity.toBook(): Book =
         title = title,
         revision = revision,
     )
+
+internal fun BookEntity.toKeptBook(): KeptBook = KeptBook(id, uri, isMissing)

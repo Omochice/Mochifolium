@@ -4,7 +4,6 @@ import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.omochice.mochifolium.data.BookRepository
 import io.github.omochice.mochifolium.data.SafBookImporter
 import io.github.omochice.mochifolium.shelf.FolderSync
 import io.github.omochice.mochifolium.shelf.Shelf
@@ -29,7 +28,6 @@ import kotlinx.coroutines.launch
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class LibraryViewModel(
-    private val repository: BookRepository,
     private val shelfRepository: ShelfRepository,
     private val importer: SafBookImporter,
     private val folderSync: FolderSync,
@@ -49,14 +47,14 @@ class LibraryViewModel(
 
     /** The book to continue, or null when no book has been read. */
     val lastRead: StateFlow<ShelfItem?> =
-        repository
+        shelfRepository
             .observeLastRead()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     init {
         // Files may have changed while the app was closed, and new books need covers.
         viewModelScope.launch(ioDispatcher) {
-            repository.syncPickedBooks { importer.exists(Uri.parse(it)) }
+            shelfRepository.syncPickedBooks { importer.exists(Uri.parse(it)) }
             folderSync.syncAll()
             shelfRepository.refreshReadiness()
             fillMissingCovers()
@@ -84,7 +82,7 @@ class LibraryViewModel(
     /** Adds the picked document to the shelf; unsupported documents are skipped. */
     fun addBook(uri: Uri) {
         viewModelScope.launch(ioDispatcher) {
-            importer.import(uri)?.let { repository.addBook(it) }
+            importer.import(uri)?.let { shelfRepository.addBook(it) }
             fillMissingCovers()
         }
     }

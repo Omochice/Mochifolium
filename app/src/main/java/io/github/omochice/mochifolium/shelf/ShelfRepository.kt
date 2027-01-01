@@ -3,10 +3,6 @@ package io.github.omochice.mochifolium.shelf
 import io.github.omochice.mochifolium.book.Book
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.NewBook
-import io.github.omochice.mochifolium.data.BookRepository
-import io.github.omochice.mochifolium.data.FolderEntity
-import io.github.omochice.mochifolium.data.NOT_INSERTED
-import io.github.omochice.mochifolium.data.ShelfDao
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -18,8 +14,8 @@ import kotlinx.coroutines.flow.combine
  * @param clock returns the current time in epoch milliseconds.
  */
 class ShelfRepository(
-    private val dao: ShelfDao,
-    private val books: BookRepository,
+    private val store: ShelfStore,
+    private val contents: ShelfContents,
     private val clock: () -> Long = System::currentTimeMillis,
     private val isReady: suspend (Book) -> Boolean = { true },
 ) {
@@ -29,7 +25,7 @@ class ShelfRepository(
     /** Finds out again which books are ready; the shelf shows the former answer until then. */
     suspend fun refreshReadiness() {
         unreadyBookIds.value =
-            books.findShownBooks().filterNot { isReady(it) }.mapTo(mutableSetOf()) { it.id }
+            store.findShownBooks().filterNot { isReady(it) }.mapTo(mutableSetOf()) { it.id }
     }
 
     /**
@@ -41,16 +37,31 @@ class ShelfRepository(
         uri: String,
         name: String,
         sourceType: BookSourceType = BookSourceType.LOCAL_SAF,
-    ): Long {
-        val id =
-            dao.insertFolder(
-                FolderEntity(uri = uri, name = name, addedAt = clock(), sourceType = sourceType)
-            )
-        return if (id == NOT_INSERTED) checkNotNull(dao.findFolderByUri(uri)).id else id
-    }
+    ): Long = store.addFolder(uri, name, sourceType, addedAt = clock())
 
     /** @return the folders on the shelf. */
-    suspend fun findFolders(): List<FolderEntity> = dao.findFolders()
+    suspend fun findFolders(): List<AddedFolder> = store.findFolders()
+
+    /**
+     * @param folderId the folder the book was found in, or null when it was picked on its own.
+     * @return the id of the added book, or of the stored one with the same URI.
+     */
+    suspend fun addBook(book: NewBook, folderId: Long? = null): Long {
+        val kept = store.addBook(book, folderId, addedAt = clock())
+        if (kept.isMissing) store.setMissing(kept.id, false)
+        return kept.id
+    }
+
+    /**
+     * Hides the books picked on their own whose file is gone, and shows those whose file is back.
+     *
+     * @param exists tells whether the document at a URI can still be found.
+     */
+    suspend fun syncPickedBooks(exists: suspend (String) -> Boolean) =
+        store.findPickedBooks().forEach { book ->
+            val isMissing = !exists(book.uri)
+            if (isMissing != book.isMissing) store.setMissing(book.id, isMissing)
+        }
 
     /**
      * Makes the books of the folder match the result of a complete scan.
@@ -61,19 +72,19 @@ class ShelfRepository(
      * @param found every supported file under the folder.
      */
     suspend fun syncFolder(folderId: Long, found: List<NewBook>) {
-        val stored = dao.findBooksInFolder(folderId).associateBy { it.uri }
+        val stored = store.findBooksIn(folderId).associateBy { it.uri }
         found.forEach { book ->
             val current = stored[book.uri]
             if (current == null) {
-                books.addBook(book, folderId)
+                addBook(book, folderId)
             } else {
-                dao.updateFoundBook(current.id, book.relativeDir, book.title, book.revision)
+                store.updateFound(current.id, book.relativeDir, book.title, book.revision)
             }
         }
         val foundUris = found.mapTo(mutableSetOf()) { it.uri }
         stored.values
             .filter { !it.isMissing && it.uri !in foundUris }
-            .forEach { dao.markMissing(it.id) }
+            .forEach { store.setMissing(it.id, true) }
     }
 
     /**
@@ -86,14 +97,16 @@ class ShelfRepository(
             shelf.copy(unreadyBookIds = unready)
         }
 
+    /** The book read most recently, or null when no book has been read. */
+    fun observeLastRead(): Flow<ShelfItem?> = contents.observeLastRead()
+
     private fun observeStored(location: ShelfLocation): Flow<Shelf> =
         when (location) {
             ShelfLocation.Root ->
-                combine(dao.observeFolders(), dao.observeLooseBooks()) { folders, books ->
+                combine(contents.observeFolders(), contents.observePickedBooks()) { added, books ->
                     Shelf(
                         title = null,
-                        folders =
-                            folders.map { ShelfFolder(it.name, ShelfLocation.InFolder(it.id)) },
+                        folders = added.map { ShelfFolder(it.name, ShelfLocation.InFolder(it.id)) },
                         books = books,
                     )
                 }
@@ -102,9 +115,9 @@ class ShelfRepository(
 
     private fun observeFolderShelf(location: ShelfLocation.InFolder): Flow<Shelf> =
         combine(
-            dao.observeFolder(location.folderId),
-            dao.observeDirs(location.folderId),
-            dao.observeBooksInDir(location.folderId, location.relativeDir),
+            contents.observeFolder(location.folderId),
+            contents.observeDirs(location.folderId),
+            contents.observeBooksIn(location.folderId, location.relativeDir),
         ) { folder, dirs, books ->
             Shelf(
                 title =

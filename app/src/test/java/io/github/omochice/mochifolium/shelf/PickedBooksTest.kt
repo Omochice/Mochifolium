@@ -6,6 +6,7 @@ import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.NewBook
 import io.github.omochice.mochifolium.data.AppDatabase
 import io.github.omochice.mochifolium.data.BookRepository
+import io.github.omochice.mochifolium.data.shelf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -36,7 +37,7 @@ class PickedBooksTest {
                 .allowMainThreadQueries()
                 .build()
         repository = BookRepository(database.bookDao())
-        shelf = ShelfRepository(database.shelfDao(), repository)
+        shelf = database.shelf()
     }
 
     @After
@@ -46,21 +47,21 @@ class PickedBooksTest {
 
     @Test
     fun `a picked book is hidden once its file is gone`() = runTest {
-        repository.addBook(book("kept"))
-        repository.addBook(book("gone"))
+        shelf.addBook(book("kept"))
+        shelf.addBook(book("gone"))
 
-        repository.syncPickedBooks { it != uriOf("gone") }
+        shelf.syncPickedBooks { it != uriOf("gone") }
 
         assertEquals(listOf("kept"), shownAt(ShelfLocation.Root))
     }
 
     @Test
     fun `a picked book returns with its reading position when its file is back`() = runTest {
-        val bookId = repository.addBook(book("vol1"))
+        val bookId = shelf.addBook(book("vol1"))
         repository.saveProgress(bookId, sampleLocator())
 
-        repository.syncPickedBooks { false }
-        repository.syncPickedBooks { true }
+        shelf.syncPickedBooks { false }
+        shelf.syncPickedBooks { true }
 
         val shown = shelf.observeShelf(ShelfLocation.Root).first().books.single()
         assertEquals(bookId, shown.id)
@@ -72,17 +73,17 @@ class PickedBooksTest {
         val folderId = shelf.addFolder("content://tree/comics", "Comics")
         shelf.syncFolder(folderId, listOf(book("vol1")))
 
-        repository.syncPickedBooks { false }
+        shelf.syncPickedBooks { false }
 
         assertEquals(listOf("vol1"), shownAt(ShelfLocation.InFolder(folderId)))
     }
 
     @Test
     fun `picking a hidden book again shows it`() = runTest {
-        repository.addBook(book("vol1"))
-        repository.syncPickedBooks { false }
+        shelf.addBook(book("vol1"))
+        shelf.syncPickedBooks { false }
 
-        repository.addBook(book("vol1"))
+        shelf.addBook(book("vol1"))
 
         assertEquals(listOf("vol1"), shownAt(ShelfLocation.Root))
     }

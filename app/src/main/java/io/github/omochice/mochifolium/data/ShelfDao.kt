@@ -31,9 +31,6 @@ interface ShelfDao {
     )
     suspend fun updateFoundBook(bookId: Long, relativeDir: String, title: String, revision: String?)
 
-    @Query("UPDATE books SET isMissing = 1 WHERE id = :bookId")
-    suspend fun markMissing(bookId: Long)
-
     @Query("SELECT * FROM folders ORDER BY name COLLATE NOCASE")
     fun observeFolders(): Flow<List<FolderEntity>>
 

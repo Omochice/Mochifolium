@@ -6,6 +6,7 @@ import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.NewBook
 import io.github.omochice.mochifolium.data.AppDatabase
 import io.github.omochice.mochifolium.data.BookRepository
+import io.github.omochice.mochifolium.data.shelf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -38,7 +39,7 @@ class FolderShelfTest {
                 .allowMainThreadQueries()
                 .build()
         repository = BookRepository(database.bookDao())
-        shelf = ShelfRepository(database.shelfDao(), repository)
+        shelf = database.shelf()
     }
 
     @After
@@ -48,7 +49,7 @@ class FolderShelfTest {
 
     @Test
     fun `the top of the shelf shows added folders next to books picked on their own`() = runTest {
-        repository.addBook(book("loose"))
+        shelf.addBook(book("loose"))
         shelf.addFolder("content://tree/comics", "Comics")
 
         val top = shelf.observeShelf(ShelfLocation.Root).first()

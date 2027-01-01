@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import io.github.omochice.mochifolium.book.BookSourceType
+import io.github.omochice.mochifolium.shelf.AddedFolder
 
 /** A folder whose books, including those in subfolders, are kept on the shelf. */
 @Entity(tableName = "folders", indices = [Index(value = ["uri"], unique = true)])
@@ -18,3 +19,5 @@ data class FolderEntity(
     @ColumnInfo(defaultValue = "LOCAL_SAF")
     val sourceType: BookSourceType = BookSourceType.LOCAL_SAF,
 )
+
+internal fun FolderEntity.toAddedFolder(): AddedFolder = AddedFolder(id, uri, name, sourceType)

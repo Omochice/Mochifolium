@@ -37,7 +37,6 @@ class MainActivity : ComponentActivity() {
                         viewModelFactory {
                             initializer {
                                 LibraryViewModel(
-                                    app.repository,
                                     app.shelfRepository,
                                     importer,
                                     app.folderSync,

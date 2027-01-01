@@ -9,11 +9,14 @@ import io.github.omochice.mochifolium.cover.CoverCache
 import io.github.omochice.mochifolium.data.AppDatabase
 import io.github.omochice.mochifolium.data.BookRepository
 import io.github.omochice.mochifolium.data.RoomServerStore
+import io.github.omochice.mochifolium.data.RoomShelfContents
+import io.github.omochice.mochifolium.data.RoomShelfStore
 import io.github.omochice.mochifolium.data.SafStorage
 import io.github.omochice.mochifolium.reader.ReaderDependencies
 import io.github.omochice.mochifolium.readium.BookSource
 import io.github.omochice.mochifolium.shelf.FolderSync
 import io.github.omochice.mochifolium.shelf.ShelfRepository
+import io.github.omochice.mochifolium.shelf.ShelfStore
 import io.github.omochice.mochifolium.smb.BookCopies
 import io.github.omochice.mochifolium.smb.KeystorePasswordStore
 import io.github.omochice.mochifolium.smb.SmbConnector
@@ -34,8 +37,16 @@ class MochifoliumApp : Application(), ReaderDependencies, SmbDependencies {
         BookRepository(database.bookDao())
     }
 
+    private val shelfStore: ShelfStore by lazy {
+        RoomShelfStore(database.bookDao(), database.shelfDao())
+    }
+
     val shelfRepository: ShelfRepository by lazy {
-        ShelfRepository(database.shelfDao(), repository, isReady = bookFiles::isReady)
+        ShelfRepository(
+            shelfStore,
+            RoomShelfContents(database.bookDao(), database.shelfDao()),
+            isReady = bookFiles::isReady,
+        )
     }
 
     private val safStorage: SafStorage by lazy { SafStorage(contentResolver) }
@@ -80,7 +91,7 @@ class MochifoliumApp : Application(), ReaderDependencies, SmbDependencies {
     // Kept under filesDir rather than cacheDir because the database stores these paths.
     // The system may clear cacheDir at any time, which would leave the shelf pointing at nothing.
     val coverCache: CoverCache by lazy {
-        CoverCache(File(filesDir, "covers"), repository, bookFiles::isReady) {
+        CoverCache(File(filesDir, "covers"), shelfStore, bookFiles::isReady) {
             bookSource.cover(it, COVER_SIZE)
         }
     }
