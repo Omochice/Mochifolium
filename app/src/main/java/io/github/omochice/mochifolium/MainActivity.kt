@@ -14,8 +14,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.omochice.mochifolium.data.SafBookImporter
 import io.github.omochice.mochifolium.library.LibraryRoute
 import io.github.omochice.mochifolium.library.LibraryViewModel
-import io.github.omochice.mochifolium.network.NetworkFolderActivity
 import io.github.omochice.mochifolium.reader.ReaderActivity
+import io.github.omochice.mochifolium.smb.NetworkFolderActivity
 import io.github.omochice.mochifolium.theme.LeafTheme
 
 /** Entry point that shows the shelf. */

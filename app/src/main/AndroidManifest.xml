@@ -20,7 +20,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".network.NetworkFolderActivity"
+            android:name=".smb.NetworkFolderActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity

@@ -1,4 +1,4 @@
-package io.github.omochice.mochifolium.network
+package io.github.omochice.mochifolium.smb
 
 import android.Manifest
 import android.content.pm.PackageManager

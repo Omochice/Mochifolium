@@ -1,4 +1,4 @@
-package io.github.omochice.mochifolium.network
+package io.github.omochice.mochifolium.smb
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
@@ -42,7 +42,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.omochice.mochifolium.R
-import io.github.omochice.mochifolium.smb.SmbPath
 
 /** Asks for a server, then for one of its folders. */
 @OptIn(ExperimentalMaterial3Api::class)

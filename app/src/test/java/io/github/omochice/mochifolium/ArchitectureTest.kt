@@ -60,10 +60,9 @@ class ArchitectureTest {
                 "cover" to setOf("book", "data"),
                 "data" to setOf("book", "smb"),
                 "library" to setOf("book", "data"),
-                "network" to setOf("smb", "theme"),
                 "readium" to setOf("book"),
                 "reader" to setOf("book", "data", "readium", "theme"),
-                "smb" to setOf("book"),
+                "smb" to setOf("book", "theme"),
                 "theme" to emptySet(),
             )
 

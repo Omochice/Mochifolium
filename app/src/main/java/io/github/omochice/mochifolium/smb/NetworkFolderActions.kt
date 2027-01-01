@@ -1,4 +1,4 @@
-package io.github.omochice.mochifolium.network
+package io.github.omochice.mochifolium.smb
 
 /** What can be done on the screen that adds a network folder. */
 class NetworkFolderActions(
