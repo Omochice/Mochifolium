@@ -1,10 +1,10 @@
 package io.github.omochice.mochifolium.smb
 
-import android.net.Uri
 import io.github.omochice.mochifolium.book.Book
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.NewBook
 import java.io.File
+import java.net.URI
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -14,12 +14,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class SmbStorageTest {
     @get:Rule val folder = TemporaryFolder()
 
@@ -145,5 +140,5 @@ class SmbStorageTest {
     }
 
     private suspend fun read(book: Book): String? =
-        storage.locate(book) {}?.let { File(checkNotNull(Uri.parse(it).path)).readText() }
+        storage.locate(book) {}?.let { File(URI(it)).readText() }
 }
