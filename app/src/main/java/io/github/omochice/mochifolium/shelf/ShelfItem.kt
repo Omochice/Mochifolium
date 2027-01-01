@@ -1,4 +1,4 @@
-package io.github.omochice.mochifolium.data
+package io.github.omochice.mochifolium.shelf
 
 /** What the shelf needs to show a book, without opening the publication. */
 data class ShelfItem(

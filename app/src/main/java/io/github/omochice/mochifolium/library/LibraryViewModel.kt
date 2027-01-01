@@ -5,12 +5,12 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.omochice.mochifolium.data.BookRepository
-import io.github.omochice.mochifolium.data.FolderSync
 import io.github.omochice.mochifolium.data.SafBookImporter
-import io.github.omochice.mochifolium.data.Shelf
-import io.github.omochice.mochifolium.data.ShelfItem
-import io.github.omochice.mochifolium.data.ShelfLocation
-import io.github.omochice.mochifolium.data.ShelfRepository
+import io.github.omochice.mochifolium.shelf.FolderSync
+import io.github.omochice.mochifolium.shelf.Shelf
+import io.github.omochice.mochifolium.shelf.ShelfItem
+import io.github.omochice.mochifolium.shelf.ShelfLocation
+import io.github.omochice.mochifolium.shelf.ShelfRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

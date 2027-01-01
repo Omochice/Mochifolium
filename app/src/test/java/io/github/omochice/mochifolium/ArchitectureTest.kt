@@ -83,10 +83,11 @@ class ArchitectureTest {
             mapOf(
                 "book" to emptySet(),
                 "cover" to setOf("book", "data"),
-                "data" to setOf("book", "smb"),
-                "library" to setOf("book", "data"),
+                "data" to setOf("book", "shelf", "smb"),
+                "library" to setOf("book", "data", "shelf"),
                 "readium" to setOf("book"),
                 "reader" to setOf("book", "data", "readium", "theme"),
+                "shelf" to setOf("book", "data"),
                 "smb" to setOf("book", "theme"),
                 "theme" to emptySet(),
             )

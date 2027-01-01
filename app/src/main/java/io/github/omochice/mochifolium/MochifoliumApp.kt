@@ -8,12 +8,12 @@ import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.cover.CoverCache
 import io.github.omochice.mochifolium.data.AppDatabase
 import io.github.omochice.mochifolium.data.BookRepository
-import io.github.omochice.mochifolium.data.FolderSync
 import io.github.omochice.mochifolium.data.RoomServerStore
 import io.github.omochice.mochifolium.data.SafStorage
-import io.github.omochice.mochifolium.data.ShelfRepository
 import io.github.omochice.mochifolium.reader.ReaderDependencies
 import io.github.omochice.mochifolium.readium.BookSource
+import io.github.omochice.mochifolium.shelf.FolderSync
+import io.github.omochice.mochifolium.shelf.ShelfRepository
 import io.github.omochice.mochifolium.smb.BookCopies
 import io.github.omochice.mochifolium.smb.KeystorePasswordStore
 import io.github.omochice.mochifolium.smb.SmbConnector

@@ -8,7 +8,7 @@ import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.NewBook
 import io.github.omochice.mochifolium.data.AppDatabase
 import io.github.omochice.mochifolium.data.BookRepository
-import io.github.omochice.mochifolium.data.ShelfRepository
+import io.github.omochice.mochifolium.shelf.ShelfRepository
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest

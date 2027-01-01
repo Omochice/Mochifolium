@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Upsert
+import io.github.omochice.mochifolium.shelf.ShelfItem
 import kotlinx.coroutines.flow.Flow
 
 /** Database access for single books and their reading progress. */

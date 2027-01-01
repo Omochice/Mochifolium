@@ -39,10 +39,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.omochice.mochifolium.R
-import io.github.omochice.mochifolium.data.Shelf
-import io.github.omochice.mochifolium.data.ShelfFolder
-import io.github.omochice.mochifolium.data.ShelfItem
-import io.github.omochice.mochifolium.data.ShelfLocation
+import io.github.omochice.mochifolium.shelf.Shelf
+import io.github.omochice.mochifolium.shelf.ShelfFolder
+import io.github.omochice.mochifolium.shelf.ShelfItem
+import io.github.omochice.mochifolium.shelf.ShelfLocation
 
 /** The folders and books at one place on the shelf, folders first and books as a grid of covers. */
 @Composable

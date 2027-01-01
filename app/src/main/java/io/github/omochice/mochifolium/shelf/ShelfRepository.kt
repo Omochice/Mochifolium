@@ -1,8 +1,12 @@
-package io.github.omochice.mochifolium.data
+package io.github.omochice.mochifolium.shelf
 
 import io.github.omochice.mochifolium.book.Book
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.NewBook
+import io.github.omochice.mochifolium.data.BookRepository
+import io.github.omochice.mochifolium.data.FolderEntity
+import io.github.omochice.mochifolium.data.NOT_INSERTED
+import io.github.omochice.mochifolium.data.ShelfDao
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine

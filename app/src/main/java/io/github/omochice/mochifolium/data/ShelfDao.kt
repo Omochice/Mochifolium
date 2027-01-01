@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import io.github.omochice.mochifolium.shelf.ShelfItem
 import kotlinx.coroutines.flow.Flow
 
 /** Database access for added folders and for what the shelf shows. */

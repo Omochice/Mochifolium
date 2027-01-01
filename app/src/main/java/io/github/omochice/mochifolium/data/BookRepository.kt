@@ -2,6 +2,7 @@ package io.github.omochice.mochifolium.data
 
 import io.github.omochice.mochifolium.book.Book
 import io.github.omochice.mochifolium.book.NewBook
+import io.github.omochice.mochifolium.shelf.ShelfItem
 import kotlinx.coroutines.flow.Flow
 import org.json.JSONObject
 import org.readium.r2.shared.publication.Locator
