@@ -9,6 +9,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.FakeStorage
 import io.github.omochice.mochifolium.book.Book
+import io.github.omochice.mochifolium.book.BookFiles
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.BookStorage
 import io.github.omochice.mochifolium.book.NewBook
@@ -33,7 +34,7 @@ class FolderSyncTest {
             .allowMainThreadQueries()
             .build()
     private val shelf = ShelfRepository(database.shelfDao(), BookRepository(database.bookDao()))
-    private val folderSync = FolderSync(shelf) { SafStorage(context.contentResolver) }
+    private val folderSync = FolderSync(shelf, BookFiles { SafStorage(context.contentResolver) })
     private var answer: () -> Cursor? = { null }
 
     @Before
@@ -80,7 +81,8 @@ class FolderSyncTest {
     @Test
     fun `each folder is scanned by its own storage, the device first`() = runTest {
         val scanned = mutableListOf<BookSourceType>()
-        val folderSync = FolderSync(shelf) { type -> RecordingStorage { scanned += type } }
+        val folderSync =
+            FolderSync(shelf, BookFiles { type -> RecordingStorage { scanned += type } })
         folderSync.add("smb://1/books", "Books", BookSourceType.SMB)
         folderSync.add("content://tree/comics", "Comics", BookSourceType.LOCAL_SAF)
         scanned.clear()

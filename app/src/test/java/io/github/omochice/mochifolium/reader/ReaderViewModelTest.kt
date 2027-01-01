@@ -7,6 +7,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.FakeStorage
 import io.github.omochice.mochifolium.book.Book
+import io.github.omochice.mochifolium.book.BookFiles
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.BookStorage
 import io.github.omochice.mochifolium.book.NewBook
@@ -80,7 +81,7 @@ class ReaderViewModelTest {
             ReaderViewModel(
                 bookId,
                 repository,
-                BookSource(context) { SafStorage(context.contentResolver) },
+                BookSource(context, BookFiles { SafStorage(context.contentResolver) }),
             )
         viewModel.open()
 
@@ -132,7 +133,11 @@ class ReaderViewModelTest {
     }
 
     private suspend fun viewModelReadingFrom(storage: BookStorage) =
-        ReaderViewModel(repository.addBook(epubBook()), repository, BookSource(context) { storage })
+        ReaderViewModel(
+            repository.addBook(epubBook()),
+            repository,
+            BookSource(context, BookFiles { storage }),
+        )
 
     private suspend fun openedBy(viewModel: ReaderViewModel) = viewModel.open() as OpenedBook
 

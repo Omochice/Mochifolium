@@ -6,8 +6,7 @@ import android.net.Uri
 import android.util.Log
 import android.util.Size
 import io.github.omochice.mochifolium.book.Book
-import io.github.omochice.mochifolium.book.BookSourceType
-import io.github.omochice.mochifolium.book.BookStorage
+import io.github.omochice.mochifolium.book.BookFiles
 import java.io.IOException
 import org.readium.adapter.pdfium.document.PdfiumDocumentFactory
 import org.readium.r2.shared.publication.Publication
@@ -21,15 +20,8 @@ import org.readium.r2.shared.util.toAbsoluteUrl
 import org.readium.r2.streamer.PublicationOpener
 import org.readium.r2.streamer.parser.DefaultPublicationParser
 
-/**
- * Opens the publication behind a book.
- *
- * @param storageOf returns the storage that holds the files of that type.
- */
-class BookSource(
-    context: Context,
-    private val storageOf: (BookSourceType) -> BookStorage,
-) {
+/** Opens the publication behind a book. */
+class BookSource(context: Context, private val files: BookFiles) {
     private val httpClient = DefaultHttpClient()
     private val assetRetriever = AssetRetriever(context.contentResolver, httpClient)
     private val publicationOpener =
@@ -43,7 +35,7 @@ class BookSource(
         )
 
     /** @return whether [open] can start without waiting for the file. */
-    suspend fun isReady(book: Book): Boolean = storageOf(book.sourceType).isReady(book)
+    suspend fun isReady(book: Book): Boolean = files.isReady(book)
 
     /**
      * @param onProgress receives how much of the wait for the file is over, from 0.0 to 1.0.
@@ -68,7 +60,7 @@ class BookSource(
         }
 
     private suspend fun urlOf(book: Book, onProgress: (Float) -> Unit): AbsoluteUrl? =
-        storageOf(book.sourceType).locate(book, onProgress)?.let { Uri.parse(it).toAbsoluteUrl() }
+        files.locate(book, onProgress)?.let { Uri.parse(it).toAbsoluteUrl() }
 
     private suspend fun retrieve(url: AbsoluteUrl): Asset? =
         assetRetriever.retrieve(url).getOrElse {
