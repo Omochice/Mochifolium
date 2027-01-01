@@ -9,7 +9,7 @@ import org.junit.Test
 class BookFilesTest {
     @Test
     fun `a folder is scanned by the storage of its type`() = runTest {
-        val files = BookFiles { NamedStorage(it.name) }
+        val files = BookFiles { NamedStorage(it) }
 
         assertEquals(
             listOf("LOCAL_SAF:folder"),
@@ -23,7 +23,7 @@ class BookFilesTest {
 
     @Test
     fun `the file of a book comes from the storage of its type`() = runTest {
-        val files = BookFiles { NamedStorage(it.name, ready = it == BookSourceType.LOCAL_SAF) }
+        val files = BookFiles { NamedStorage(it, ready = it == BookSourceType.LOCAL_SAF) }
         val onDevice = book(BookSourceType.LOCAL_SAF)
         val onServer = book(BookSourceType.SMB)
 
@@ -37,7 +37,7 @@ class BookFilesTest {
     fun `the progress of a download is passed on`() = runTest {
         val reported = mutableListOf<Float>()
 
-        BookFiles { NamedStorage(it.name) }.locate(book(BookSourceType.SMB)) { reported += it }
+        BookFiles { NamedStorage(it) }.locate(book(BookSourceType.SMB)) { reported += it }
 
         assertEquals(listOf(1f), reported)
     }
@@ -46,7 +46,7 @@ class BookFilesTest {
     fun `books on the device never set up the storage of a server`() = runTest {
         val files = BookFiles { type ->
             check(type == BookSourceType.LOCAL_SAF) { "$type was set up" }
-            NamedStorage(type.name)
+            NamedStorage(type)
         }
         val book = book(BookSourceType.LOCAL_SAF)
 
@@ -66,16 +66,16 @@ class BookFilesTest {
         )
 }
 
-/** Puts its name on everything it returns. */
-private class NamedStorage(private val name: String, private val ready: Boolean = true) :
+/** Puts its type on everything it returns. */
+private class NamedStorage(private val type: BookSourceType, private val ready: Boolean = true) :
     BookStorage {
     override suspend fun scan(folderUri: String): List<NewBook> =
         listOf(
             NewBook(
                 uri = folderUri,
-                sourceType = BookSourceType.valueOf(name),
+                sourceType = type,
                 mediaType = "application/pdf",
-                title = "$name:$folderUri",
+                title = "$type:$folderUri",
             )
         )
 
@@ -83,6 +83,6 @@ private class NamedStorage(private val name: String, private val ready: Boolean 
 
     override suspend fun locate(book: Book, onProgress: (Float) -> Unit): String {
         onProgress(1f)
-        return "$name:${book.uri}"
+        return "$type:${book.uri}"
     }
 }
