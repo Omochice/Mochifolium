@@ -29,6 +29,13 @@ class BookSourceTest {
         assertNull(coverFrom(FakeStorage(onOpen = { throw SecurityException("Revoked") })))
     }
 
+    @Test
+    fun `a book deleted from its folder has no cover`() = runTest {
+        assertNull(
+            coverFrom(FakeStorage(onOpen = { throw IllegalArgumentException("Not a child") }))
+        )
+    }
+
     private suspend fun coverFrom(storage: FakeStorage): Bitmap? {
         val context = ApplicationProvider.getApplicationContext<Context>()
         storage.install(context, AUTHORITY)

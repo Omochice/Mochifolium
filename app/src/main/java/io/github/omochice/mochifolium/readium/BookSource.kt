@@ -81,6 +81,10 @@ class BookSource(
         } catch (e: SecurityException) {
             Log.w(TAG, "No access to $url", e)
             null
+        } catch (e: IllegalArgumentException) {
+            // A file deleted from a folder is reported like this, not as a missing file.
+            Log.w(TAG, "No longer in its folder: $url", e)
+            null
         }
 
     private suspend fun openAsset(asset: Asset): Publication? =
