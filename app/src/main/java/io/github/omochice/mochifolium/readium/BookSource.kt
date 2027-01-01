@@ -68,13 +68,25 @@ class BookSource(
     private suspend fun urlOf(book: Book, onProgress: (Float) -> Unit): AbsoluteUrl? =
         storageOf(book.sourceType).locate(book, onProgress)?.let { Uri.parse(it).toAbsoluteUrl() }
 
-    // Readium lets the exceptions of the storage through instead of returning them as errors.
     private suspend fun retrieve(url: AbsoluteUrl): Asset? =
-        try {
+        nullOnStorageError(url) {
             assetRetriever.retrieve(url).getOrElse {
                 Log.w(TAG, "Cannot retrieve $url: $it")
                 null
             }
+        }
+
+    private suspend fun openAsset(asset: Asset): Publication? =
+        publicationOpener.open(asset, allowUserInteraction = false).getOrElse {
+            Log.w(TAG, "Cannot open publication: $it")
+            asset.close()
+            null
+        }
+
+    // Readium lets the exceptions of the storage through instead of returning them as errors.
+    private inline fun <T> nullOnStorageError(url: AbsoluteUrl, read: () -> T?): T? =
+        try {
+            read()
         } catch (e: IOException) {
             Log.w(TAG, "Cannot read $url", e)
             null
@@ -84,13 +96,6 @@ class BookSource(
         } catch (e: IllegalArgumentException) {
             // A file deleted from a folder is reported like this, not as a missing file.
             Log.w(TAG, "No longer in its folder: $url", e)
-            null
-        }
-
-    private suspend fun openAsset(asset: Asset): Publication? =
-        publicationOpener.open(asset, allowUserInteraction = false).getOrElse {
-            Log.w(TAG, "Cannot open publication: $it")
-            asset.close()
             null
         }
 
