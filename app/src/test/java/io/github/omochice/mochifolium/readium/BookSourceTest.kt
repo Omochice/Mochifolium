@@ -7,6 +7,7 @@ import android.util.Size
 import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.FakeStorage
 import io.github.omochice.mochifolium.book.Book
+import io.github.omochice.mochifolium.book.BookFiles
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.data.SafStorage
 import java.io.FileNotFoundException
@@ -61,7 +62,7 @@ class BookSourceTest {
     private suspend fun coverFrom(storage: FakeStorage): Bitmap? {
         val context = ApplicationProvider.getApplicationContext<Context>()
         storage.install(context, AUTHORITY)
-        return BookSource(context) { SafStorage(context.contentResolver) }
+        return BookSource(context, BookFiles { SafStorage(context.contentResolver) })
             .cover(storedBook(), Size(480, 720))
     }
 

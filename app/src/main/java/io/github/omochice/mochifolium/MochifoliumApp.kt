@@ -3,8 +3,8 @@ package io.github.omochice.mochifolium
 import android.app.Application
 import android.util.Size
 import androidx.room.Room
+import io.github.omochice.mochifolium.book.BookFiles
 import io.github.omochice.mochifolium.book.BookSourceType
-import io.github.omochice.mochifolium.book.BookStorage
 import io.github.omochice.mochifolium.cover.CoverCache
 import io.github.omochice.mochifolium.data.AppDatabase
 import io.github.omochice.mochifolium.data.BookRepository
@@ -31,7 +31,7 @@ class MochifoliumApp : Application() {
     }
 
     val shelfRepository: ShelfRepository by lazy {
-        ShelfRepository(database.shelfDao(), repository) { storageOf(it.sourceType).isReady(it) }
+        ShelfRepository(database.shelfDao(), repository, isReady = bookFiles::isReady)
     }
 
     private val safStorage: SafStorage by lazy { SafStorage(contentResolver) }
@@ -51,9 +51,18 @@ class MochifoliumApp : Application() {
         )
     }
 
-    val folderSync: FolderSync by lazy { FolderSync(shelfRepository, ::storageOf) }
+    private val bookFiles: BookFiles by lazy {
+        BookFiles { type ->
+            when (type) {
+                BookSourceType.LOCAL_SAF -> safStorage
+                BookSourceType.SMB -> smbStorage
+            }
+        }
+    }
 
-    val bookSource: BookSource by lazy { BookSource(this, ::storageOf) }
+    val folderSync: FolderSync by lazy { FolderSync(shelfRepository, bookFiles) }
+
+    val bookSource: BookSource by lazy { BookSource(this, bookFiles) }
 
     // Kept under filesDir rather than cacheDir because the database stores these paths.
     // The system may clear cacheDir at any time, which would leave the shelf pointing at nothing.
@@ -62,12 +71,6 @@ class MochifoliumApp : Application() {
             bookSource.cover(it, COVER_SIZE)
         }
     }
-
-    private fun storageOf(type: BookSourceType): BookStorage =
-        when (type) {
-            BookSourceType.LOCAL_SAF -> safStorage
-            BookSourceType.SMB -> smbStorage
-        }
 
     private companion object {
         /** About twice the shelf tile size, so covers stay sharp on high-density screens. */

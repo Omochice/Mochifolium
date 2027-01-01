@@ -1,19 +1,12 @@
 package io.github.omochice.mochifolium.data
 
+import io.github.omochice.mochifolium.book.BookFiles
 import io.github.omochice.mochifolium.book.BookSourceType
-import io.github.omochice.mochifolium.book.BookStorage
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/**
- * Keeps the books of every added folder in step with the files in it.
- *
- * @param storageOf returns the storage that holds the files of that type.
- */
-class FolderSync(
-    private val shelf: ShelfRepository,
-    private val storageOf: (BookSourceType) -> BookStorage,
-) {
+/** Keeps the books of every added folder in step with the files in it. */
+class FolderSync(private val shelf: ShelfRepository, private val files: BookFiles) {
     // Two scans of one folder at once would both insert the same new books.
     private val mutex = Mutex()
 
@@ -41,7 +34,7 @@ class FolderSync(
     }
 
     private suspend fun sync(folderId: Long, uri: String, sourceType: BookSourceType): Boolean {
-        val found = storageOf(sourceType).scan(uri) ?: return false
+        val found = files.scan(uri, sourceType) ?: return false
         shelf.syncFolder(folderId, found)
         return true
     }

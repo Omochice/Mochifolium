@@ -3,6 +3,7 @@ package io.github.omochice.mochifolium.network
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import io.github.omochice.mochifolium.book.BookFiles
 import io.github.omochice.mochifolium.data.AppDatabase
 import io.github.omochice.mochifolium.data.BookRepository
 import io.github.omochice.mochifolium.data.FolderSync
@@ -55,7 +56,7 @@ class NetworkFolderViewModelTest {
     private val shelf = ShelfRepository(database.shelfDao(), BookRepository(database.bookDao()))
     private val viewModel by lazy {
         val storage = SmbStorage(servers, nas, BookCopies(folder.root, Long.MAX_VALUE))
-        NetworkFolderViewModel(servers, nas, FolderSync(shelf) { storage })
+        NetworkFolderViewModel(servers, nas, FolderSync(shelf, BookFiles { storage }))
     }
 
     @Before
