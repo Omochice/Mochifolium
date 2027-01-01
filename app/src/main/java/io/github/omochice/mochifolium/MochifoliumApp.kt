@@ -12,9 +12,9 @@ import io.github.omochice.mochifolium.data.RoomReaderStore
 import io.github.omochice.mochifolium.data.RoomServerStore
 import io.github.omochice.mochifolium.data.RoomShelfContents
 import io.github.omochice.mochifolium.data.RoomShelfStore
+import io.github.omochice.mochifolium.reader.BookSource
 import io.github.omochice.mochifolium.reader.ReaderDependencies
 import io.github.omochice.mochifolium.reader.ReaderStore
-import io.github.omochice.mochifolium.readium.BookSource
 import io.github.omochice.mochifolium.shelf.CoverCache
 import io.github.omochice.mochifolium.shelf.CoverFiles
 import io.github.omochice.mochifolium.shelf.FolderSync

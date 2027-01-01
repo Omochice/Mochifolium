@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.omochice.mochifolium.book.Book
 import io.github.omochice.mochifolium.book.BookFiles
-import io.github.omochice.mochifolium.readium.BookSource
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async

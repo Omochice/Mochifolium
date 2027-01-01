@@ -15,7 +15,6 @@ import io.github.omochice.mochifolium.book.SafStorage
 import io.github.omochice.mochifolium.data.AppDatabase
 import io.github.omochice.mochifolium.data.RoomReaderStore
 import io.github.omochice.mochifolium.data.shelf
-import io.github.omochice.mochifolium.readium.BookSource
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream

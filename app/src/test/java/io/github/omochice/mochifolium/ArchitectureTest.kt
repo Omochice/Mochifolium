@@ -52,10 +52,10 @@ class ArchitectureTest {
     }
 
     @Test
-    fun `the shelf never opens a publication`() {
-        filesIn("shelf").assertFalse { file ->
-            file.imports.any { it.name.startsWith("org.readium") }
-        }
+    fun `only the reader knows the library that displays books`() {
+        production.files
+            .filter { layerOf(it.packagee?.name) != "reader" }
+            .assertFalse { file -> file.imports.any { it.name.startsWith("org.readium") } }
     }
 
     @Test
@@ -83,8 +83,7 @@ class ArchitectureTest {
             mapOf(
                 "book" to emptySet(),
                 "data" to setOf("book", "reader", "shelf", "smb"),
-                "readium" to setOf("book"),
-                "reader" to setOf("book", "readium", "theme"),
+                "reader" to setOf("book", "theme"),
                 "shelf" to setOf("book"),
                 "smb" to setOf("book", "theme"),
                 "theme" to emptySet(),
