@@ -50,7 +50,9 @@ class BookSource(
      * @return the publication, or null when the file is missing or cannot be parsed.
      */
     suspend fun open(book: Book, onProgress: (Float) -> Unit = {}): Publication? =
-        urlOf(book, onProgress)?.let { retrieve(it) }?.let { openAsset(it) }
+        urlOf(book, onProgress)?.let { url ->
+            nullOnStorageError(url) { retrieve(url)?.let { openAsset(it) } }
+        }
 
     /**
      * @param maxSize the largest size to return, in pixels.
@@ -69,11 +71,9 @@ class BookSource(
         storageOf(book.sourceType).locate(book, onProgress)?.let { Uri.parse(it).toAbsoluteUrl() }
 
     private suspend fun retrieve(url: AbsoluteUrl): Asset? =
-        nullOnStorageError(url) {
-            assetRetriever.retrieve(url).getOrElse {
-                Log.w(TAG, "Cannot retrieve $url: $it")
-                null
-            }
+        assetRetriever.retrieve(url).getOrElse {
+            Log.w(TAG, "Cannot retrieve $url: $it")
+            null
         }
 
     private suspend fun openAsset(asset: Asset): Publication? =
