@@ -36,6 +36,13 @@ class ArchitectureTest {
         }
     }
 
+    @Test
+    fun `only the data package sees how a book is stored`() {
+        production.files
+            .filter { layerOf(it.packagee?.name) != "data" }
+            .assertFalse { file -> file.imports.any { it.name == "$ROOT.data.BookEntity" } }
+    }
+
     private fun filesIn(vararg layers: String): List<KoFileDeclaration> =
         production.files.filter { layerOf(it.packagee?.name) in layers }
 
