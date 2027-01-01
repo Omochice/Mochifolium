@@ -22,4 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "mochifolium"
 
-include(":app", ":baselineprofile")
+include(":app", ":baselineprofile", ":core")
