@@ -8,6 +8,7 @@ import android.util.Log
 import io.github.omochice.mochifolium.book.Book
 import io.github.omochice.mochifolium.book.BookStorage
 import io.github.omochice.mochifolium.book.NewBook
+import io.github.omochice.mochifolium.book.newBookOf
 
 /** Reads books granted through the Storage Access Framework. */
 class SafStorage(private val resolver: ContentResolver) : BookStorage {
