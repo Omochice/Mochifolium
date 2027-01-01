@@ -49,6 +49,14 @@ internal fun List<Chapter>.currentAt(
     return begun.lastOrNull { it.target?.order == latest }
 }
 
+/**
+ * Finds the chapter being read in a PDF, where several may start on the same page.
+ *
+ * @return the first of those, because the top of the page is what the reader sees.
+ */
+internal fun List<Chapter>.currentOnPage(page: Int): Chapter? =
+    firstOrNull { it.target?.order == page } ?: currentAt(page) { false }
+
 /** @return the index of the file [link] leads to, or null when it is not part of the text. */
 internal fun Publication.fileIndexOf(link: Link): Int? {
     val file = link.url().removeFragment()

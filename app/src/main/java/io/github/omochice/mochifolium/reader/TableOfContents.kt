@@ -33,12 +33,7 @@ internal class TableOfContents(
     suspend fun currentChapter(): Chapter? {
         val locator = navigator.currentLocator.value
         return if (navigator is EpubNavigatorFragment) chapterInFile(navigator, locator.href)
-        else locator.locations.position?.let(::chapterOnPage)
-    }
-
-    private fun chapterOnPage(page: Int): Chapter? {
-        val first = chapters.firstOrNull { it.target?.order == page }
-        return chapters.currentAt(page) { it == first?.target }
+        else locator.locations.position?.let(chapters::currentOnPage)
     }
 
     private suspend fun chapterInFile(navigator: EpubNavigatorFragment, href: Url): Chapter? =
