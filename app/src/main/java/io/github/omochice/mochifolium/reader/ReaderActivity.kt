@@ -44,7 +44,7 @@ class ReaderActivity : FragmentActivity() {
         val bookId = intent.getLongExtra(EXTRA_BOOK_ID, -1)
         viewModelFactory {
             initializer {
-                ReaderViewModel(bookId, app.readerStore, app.bookSource)
+                ReaderViewModel(bookId, app.readerStore, app.bookFiles, app.bookSource)
             }
         }
     }

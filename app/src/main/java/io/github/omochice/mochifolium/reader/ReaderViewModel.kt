@@ -3,6 +3,7 @@ package io.github.omochice.mochifolium.reader
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.omochice.mochifolium.book.Book
+import io.github.omochice.mochifolium.book.BookFiles
 import io.github.omochice.mochifolium.readium.BookSource
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.NonCancellable
@@ -38,6 +39,7 @@ enum class OpenFailure : OpenResult {
 class ReaderViewModel(
     private val bookId: Long,
     private val store: ReaderStore,
+    private val files: BookFiles,
     private val bookSource: BookSource,
     clock: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
@@ -76,7 +78,7 @@ class ReaderViewModel(
 
     private suspend fun load(): OpenResult {
         val book = store.findBook(bookId) ?: return OpenFailure.UNREADABLE
-        val isReady = bookSource.isReady(book)
+        val isReady = files.isReady(book)
         if (!isReady) _download.value = Download(book.title)
         val publication = bookSource.open(book, ::onDownloaded)
         _download.value = null
@@ -85,7 +87,7 @@ class ReaderViewModel(
     }
 
     private suspend fun failureOf(book: Book): OpenFailure =
-        if (bookSource.isReady(book)) OpenFailure.UNREADABLE else OpenFailure.NOT_DOWNLOADED
+        if (files.isReady(book)) OpenFailure.UNREADABLE else OpenFailure.NOT_DOWNLOADED
 
     private fun onDownloaded(progress: Float) = _download.update { it?.reaching(progress) }
 

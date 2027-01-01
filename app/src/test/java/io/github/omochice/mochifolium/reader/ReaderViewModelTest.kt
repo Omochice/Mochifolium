@@ -150,7 +150,7 @@ class ReaderViewModelTest {
 
     private fun viewModelOf(bookId: Long, storage: BookStorage): ReaderViewModel {
         val files = BookFiles { storage }
-        return ReaderViewModel(bookId, store, BookSource(context, files), clock = { NOW })
+        return ReaderViewModel(bookId, store, files, BookSource(context, files), clock = { NOW })
     }
 
     private suspend fun openedBy(viewModel: ReaderViewModel) = viewModel.open() as OpenedBook

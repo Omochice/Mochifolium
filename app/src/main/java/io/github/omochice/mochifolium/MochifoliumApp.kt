@@ -72,7 +72,7 @@ class MochifoliumApp : Application(), ReaderDependencies, SmbDependencies {
         )
     }
 
-    private val bookFiles: BookFiles by lazy {
+    override val bookFiles: BookFiles by lazy {
         BookFiles { type ->
             when (type) {
                 BookSourceType.LOCAL_SAF -> safStorage
