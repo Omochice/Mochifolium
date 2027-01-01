@@ -98,6 +98,8 @@ class ChapterTest {
         assertEquals("Three", chapters.currentOnPage(4)?.title)
     }
 
+    private fun Publication.chapters() = linkedChapters().map { it.chapter }
+
     private fun link(href: String, title: String, vararg children: Link) =
         Link(href = Url(href)!!, title = title, children = children.toList())
 
