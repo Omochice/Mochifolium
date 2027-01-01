@@ -8,11 +8,12 @@ import io.github.omochice.mochifolium.book.BookFiles
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.SafStorage
 import io.github.omochice.mochifolium.data.AppDatabase
-import io.github.omochice.mochifolium.data.BookRepository
+import io.github.omochice.mochifolium.data.RoomReaderStore
 import io.github.omochice.mochifolium.data.RoomServerStore
 import io.github.omochice.mochifolium.data.RoomShelfContents
 import io.github.omochice.mochifolium.data.RoomShelfStore
 import io.github.omochice.mochifolium.reader.ReaderDependencies
+import io.github.omochice.mochifolium.reader.ReaderStore
 import io.github.omochice.mochifolium.readium.BookSource
 import io.github.omochice.mochifolium.shelf.CoverCache
 import io.github.omochice.mochifolium.shelf.CoverFiles
@@ -37,9 +38,7 @@ class MochifoliumApp : Application(), ReaderDependencies, SmbDependencies {
         Room.databaseBuilder(this, AppDatabase::class.java, "mochifolium.db").build()
     }
 
-    override val repository: BookRepository by lazy {
-        BookRepository(database.bookDao())
-    }
+    override val readerStore: ReaderStore by lazy { RoomReaderStore(database.bookDao()) }
 
     private val shelfStore: ShelfStore by lazy {
         RoomShelfStore(database.bookDao(), database.shelfDao())

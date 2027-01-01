@@ -3,7 +3,6 @@ package io.github.omochice.mochifolium.reader
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.omochice.mochifolium.book.Book
-import io.github.omochice.mochifolium.data.BookRepository
 import io.github.omochice.mochifolium.readium.BookSource
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.NonCancellable
@@ -31,11 +30,16 @@ enum class OpenFailure : OpenResult {
     NOT_DOWNLOADED,
 }
 
-/** Opens one book and records how far it has been read. */
+/**
+ * Opens one book and records how far it has been read.
+ *
+ * @param clock returns the current time in epoch milliseconds.
+ */
 class ReaderViewModel(
     private val bookId: Long,
-    private val repository: BookRepository,
+    private val store: ReaderStore,
     private val bookSource: BookSource,
+    clock: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
     private var opened: OpenedBook? = null
     private var opening: Deferred<OpenResult>? = null
@@ -51,7 +55,9 @@ class ReaderViewModel(
         DebouncedSaver<Locator>(viewModelScope, SAVE_DELAY_MS) { locator ->
             // The final flush runs while the screen closes and viewModelScope is being cancelled.
             // The write must still finish, or the last position would be lost.
-            withContext(NonCancellable) { repository.saveProgress(bookId, locator) }
+            withContext(NonCancellable) {
+                store.savePosition(bookId, locator.toKeptPosition(), readAt = clock())
+            }
         }
 
     /**
@@ -69,13 +75,13 @@ class ReaderViewModel(
     }
 
     private suspend fun load(): OpenResult {
-        val book = repository.findBook(bookId) ?: return OpenFailure.UNREADABLE
+        val book = store.findBook(bookId) ?: return OpenFailure.UNREADABLE
         val isReady = bookSource.isReady(book)
         if (!isReady) _download.value = Download(book.title)
         val publication = bookSource.open(book, ::onDownloaded)
         _download.value = null
         return if (publication == null) failureOf(book)
-        else OpenedBook(publication, repository.loadLocator(bookId)).also { opened = it }
+        else OpenedBook(publication, store.findPosition(bookId)?.toLocator()).also { opened = it }
     }
 
     private suspend fun failureOf(book: Book): OpenFailure =

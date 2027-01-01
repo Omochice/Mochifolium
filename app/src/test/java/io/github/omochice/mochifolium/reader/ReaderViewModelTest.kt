@@ -13,7 +13,7 @@ import io.github.omochice.mochifolium.book.BookStorage
 import io.github.omochice.mochifolium.book.NewBook
 import io.github.omochice.mochifolium.book.SafStorage
 import io.github.omochice.mochifolium.data.AppDatabase
-import io.github.omochice.mochifolium.data.BookRepository
+import io.github.omochice.mochifolium.data.RoomReaderStore
 import io.github.omochice.mochifolium.data.shelf
 import io.github.omochice.mochifolium.readium.BookSource
 import java.io.File
@@ -23,6 +23,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -54,7 +55,7 @@ class ReaderViewModelTest {
         Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
             .allowMainThreadQueries()
             .build()
-    private val repository = BookRepository(database.bookDao())
+    private val store = RoomReaderStore(database.bookDao())
     private val shelf = database.shelf()
 
     @Before
@@ -78,18 +79,28 @@ class ReaderViewModelTest {
             )
             .install(context, AUTHORITY)
         val bookId = shelf.addBook(epubBook())
-        repository.saveProgress(bookId, startOf("chapter1.xhtml"))
-        val viewModel =
-            ReaderViewModel(
-                bookId,
-                repository,
-                BookSource(context, BookFiles { SafStorage(context.contentResolver) }),
-            )
+        store.savePosition(bookId, startOf("chapter1.xhtml").toKeptPosition(), readAt = 1)
+        val viewModel = viewModelOf(bookId, SafStorage(context.contentResolver))
         viewModel.open()
 
         viewModel.onLocatorChanged(startOf("chapter2.xhtml"))
 
         assertEquals(startOf("chapter2.xhtml"), openedBy(viewModel).initialLocator)
+    }
+
+    @Test
+    fun `the last position is kept with its time once the screen is left`() = runTest {
+        val older = shelf.addBook(epubBook().copy(uri = "older"))
+        store.savePosition(older, KeptPosition("{}", 0.5), readAt = NOW - 1)
+        val bookId = shelf.addBook(epubBook())
+        val viewModel = viewModelOf(bookId, SlowStorage())
+
+        viewModel.onLocatorChanged(startOf("chapter1.xhtml"))
+        viewModel.onLocatorChanged(startOf("chapter2.xhtml"))
+        viewModel.flushProgress()
+
+        shelf.observeLastRead().first { it?.id == bookId }
+        assertEquals(startOf("chapter2.xhtml"), store.findPosition(bookId)?.toLocator())
     }
 
     @Test
@@ -135,11 +146,12 @@ class ReaderViewModelTest {
     }
 
     private suspend fun viewModelReadingFrom(storage: BookStorage) =
-        ReaderViewModel(
-            shelf.addBook(epubBook()),
-            repository,
-            BookSource(context, BookFiles { storage }),
-        )
+        viewModelOf(shelf.addBook(epubBook()), storage)
+
+    private fun viewModelOf(bookId: Long, storage: BookStorage): ReaderViewModel {
+        val files = BookFiles { storage }
+        return ReaderViewModel(bookId, store, BookSource(context, files), clock = { NOW })
+    }
 
     private suspend fun openedBy(viewModel: ReaderViewModel) = viewModel.open() as OpenedBook
 
@@ -169,6 +181,7 @@ class ReaderViewModelTest {
 
     private companion object {
         const val AUTHORITY = "storage.fake"
+        const val NOW = 1_000L
 
         val EPUB_ENTRIES =
             mapOf(

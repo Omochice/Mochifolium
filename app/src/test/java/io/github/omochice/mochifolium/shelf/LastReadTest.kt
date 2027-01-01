@@ -5,8 +5,9 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.NewBook
 import io.github.omochice.mochifolium.data.AppDatabase
-import io.github.omochice.mochifolium.data.BookRepository
+import io.github.omochice.mochifolium.data.RoomReaderStore
 import io.github.omochice.mochifolium.data.shelf
+import io.github.omochice.mochifolium.reader.KeptPosition
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -15,9 +16,6 @@ import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.readium.r2.shared.publication.Locator
-import org.readium.r2.shared.util.Url
-import org.readium.r2.shared.util.mediatype.MediaType
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -25,9 +23,8 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36])
 class LastReadTest {
     private lateinit var database: AppDatabase
-    private lateinit var repository: BookRepository
+    private lateinit var reading: RoomReaderStore
     private lateinit var shelf: ShelfRepository
-    private var now = 0L
 
     @Before
     fun setUp() {
@@ -38,7 +35,7 @@ class LastReadTest {
                 )
                 .allowMainThreadQueries()
                 .build()
-        repository = BookRepository(database.bookDao(), clock = { now })
+        reading = RoomReaderStore(database.bookDao())
         shelf = database.shelf()
     }
 
@@ -84,17 +81,8 @@ class LastReadTest {
 
     private suspend fun lastRead(): ShelfItem? = shelf.observeLastRead().first()
 
-    private suspend fun read(bookId: Long, at: Long) {
-        now = at
-        repository.saveProgress(
-            bookId,
-            Locator(
-                href = Url("publication.pdf")!!,
-                mediaType = MediaType.PDF,
-                locations = Locator.Locations(totalProgression = 0.5, position = 10),
-            ),
-        )
-    }
+    private suspend fun read(bookId: Long, at: Long) =
+        reading.savePosition(bookId, KeptPosition("{}", 0.5), readAt = at)
 
     private fun book(title: String, dir: String = "") =
         NewBook(

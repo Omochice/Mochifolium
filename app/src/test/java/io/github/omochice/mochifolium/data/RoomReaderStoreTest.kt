@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.NewBook
+import io.github.omochice.mochifolium.reader.KeptPosition
 import io.github.omochice.mochifolium.shelf.ShelfRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -13,17 +14,14 @@ import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.readium.r2.shared.publication.Locator
-import org.readium.r2.shared.util.Url
-import org.readium.r2.shared.util.mediatype.MediaType
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
-class BookRepositoryTest {
+class RoomReaderStoreTest {
     private lateinit var database: AppDatabase
-    private lateinit var repository: BookRepository
+    private lateinit var store: RoomReaderStore
     private lateinit var shelf: ShelfRepository
     private var now = 1_000L
 
@@ -36,7 +34,7 @@ class BookRepositoryTest {
                 )
                 .allowMainThreadQueries()
                 .build()
-        repository = BookRepository(database.bookDao(), clock = { now })
+        store = RoomReaderStore(database.bookDao())
         shelf = database.shelf(clock = { now })
     }
 
@@ -46,31 +44,30 @@ class BookRepositoryTest {
     }
 
     @Test
-    fun `saved locator is restored with the same position`() = runTest {
+    fun `a saved position is found again unchanged`() = runTest {
         val bookId = shelf.addBook(sampleBook())
-        val locator = sampleLocator(progression = 0.25, totalProgression = 0.4)
+        val position = KeptPosition("""{"href":"chapter1.xhtml"}""", 0.4)
 
-        repository.saveProgress(bookId, locator)
+        store.savePosition(bookId, position, readAt = 1)
 
-        assertEquals(locator, repository.loadLocator(bookId))
+        assertEquals(position, store.findPosition(bookId))
     }
 
     @Test
-    fun `saving progress again keeps only the latest locator`() = runTest {
+    fun `saving again keeps only the latest position`() = runTest {
         val bookId = shelf.addBook(sampleBook())
 
-        repository.saveProgress(bookId, sampleLocator(progression = 0.1, totalProgression = 0.1))
-        val latest = sampleLocator(progression = 0.9, totalProgression = 0.8)
-        repository.saveProgress(bookId, latest)
+        store.savePosition(bookId, KeptPosition("first", 0.1), readAt = 1)
+        store.savePosition(bookId, KeptPosition("latest", 0.8), readAt = 2)
 
-        assertEquals(latest, repository.loadLocator(bookId))
+        assertEquals(KeptPosition("latest", 0.8), store.findPosition(bookId))
     }
 
     @Test
-    fun `a book never opened has no locator`() = runTest {
+    fun `a book never opened has no position`() = runTest {
         val bookId = shelf.addBook(sampleBook())
 
-        assertNull(repository.loadLocator(bookId))
+        assertNull(store.findPosition(bookId))
     }
 
     @Test
@@ -79,7 +76,7 @@ class BookRepositoryTest {
         val older = shelf.addBook(sampleBook(title = "Older"))
         now = 2_000L
         val newer = shelf.addBook(sampleBook(title = "Newer"))
-        repository.saveProgress(older, sampleLocator(progression = 0.3, totalProgression = 0.6))
+        store.savePosition(older, KeptPosition("{}", 0.6), readAt = 1)
 
         val books = shelf.observeShelf().first().books
 
@@ -93,17 +90,5 @@ class BookRepositoryTest {
             sourceType = BookSourceType.LOCAL_SAF,
             mediaType = "application/epub+zip",
             title = title,
-        )
-
-    private fun sampleLocator(progression: Double, totalProgression: Double) =
-        Locator(
-            href = Url("chapter1.xhtml")!!,
-            mediaType = MediaType.XHTML,
-            locations =
-                Locator.Locations(
-                    progression = progression,
-                    totalProgression = totalProgression,
-                    position = 3,
-                ),
         )
 }

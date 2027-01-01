@@ -5,8 +5,9 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.NewBook
 import io.github.omochice.mochifolium.data.AppDatabase
-import io.github.omochice.mochifolium.data.BookRepository
+import io.github.omochice.mochifolium.data.RoomReaderStore
 import io.github.omochice.mochifolium.data.shelf
+import io.github.omochice.mochifolium.reader.KeptPosition
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -16,9 +17,6 @@ import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.readium.r2.shared.publication.Locator
-import org.readium.r2.shared.util.Url
-import org.readium.r2.shared.util.mediatype.MediaType
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -26,7 +24,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36])
 class FolderShelfTest {
     private lateinit var database: AppDatabase
-    private lateinit var repository: BookRepository
+    private lateinit var reading: RoomReaderStore
     private lateinit var shelf: ShelfRepository
 
     @Before
@@ -38,7 +36,7 @@ class FolderShelfTest {
                 )
                 .allowMainThreadQueries()
                 .build()
-        repository = BookRepository(database.bookDao())
+        reading = RoomReaderStore(database.bookDao())
         shelf = database.shelf()
     }
 
@@ -100,12 +98,12 @@ class FolderShelfTest {
         val folderId = shelf.addFolder("content://tree/comics", "Comics")
         shelf.syncFolder(folderId, listOf(book("vol1")))
         val bookId = booksIn(folderId).single().id
-        repository.saveProgress(bookId, sampleLocator())
+        reading.savePosition(bookId, KeptPosition("{}", 0.5), readAt = 1)
 
         shelf.syncFolder(folderId, emptyList())
 
         assertEquals(emptyList<ShelfItem>(), booksIn(folderId))
-        assertNotNull(repository.loadLocator(bookId))
+        assertNotNull(reading.findPosition(bookId))
     }
 
     @Test
@@ -141,12 +139,5 @@ class FolderShelfTest {
             mediaType = "application/pdf",
             title = title,
             relativeDir = dir,
-        )
-
-    private fun sampleLocator() =
-        Locator(
-            href = Url("publication.pdf")!!,
-            mediaType = MediaType.PDF,
-            locations = Locator.Locations(totalProgression = 0.5, position = 10),
         )
 }
