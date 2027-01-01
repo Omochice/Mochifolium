@@ -1,6 +1,7 @@
 package io.github.omochice.mochifolium
 
 import android.app.Application
+import android.net.Uri
 import android.util.Size
 import androidx.room.Room
 import io.github.omochice.mochifolium.book.BookFiles
@@ -10,6 +11,7 @@ import io.github.omochice.mochifolium.data.BookRepository
 import io.github.omochice.mochifolium.data.RoomServerStore
 import io.github.omochice.mochifolium.data.RoomShelfContents
 import io.github.omochice.mochifolium.data.RoomShelfStore
+import io.github.omochice.mochifolium.data.SafBookImporter
 import io.github.omochice.mochifolium.data.SafStorage
 import io.github.omochice.mochifolium.reader.ReaderDependencies
 import io.github.omochice.mochifolium.readium.BookSource
@@ -18,6 +20,7 @@ import io.github.omochice.mochifolium.shelf.CoverFiles
 import io.github.omochice.mochifolium.shelf.FolderSync
 import io.github.omochice.mochifolium.shelf.ShelfRepository
 import io.github.omochice.mochifolium.shelf.ShelfStore
+import io.github.omochice.mochifolium.shelf.ShelfSync
 import io.github.omochice.mochifolium.smb.BookCopies
 import io.github.omochice.mochifolium.smb.KeystorePasswordStore
 import io.github.omochice.mochifolium.smb.SmbConnector
@@ -79,7 +82,7 @@ class MochifoliumApp : Application(), ReaderDependencies, SmbDependencies {
         }
     }
 
-    val folderSync: FolderSync by lazy { FolderSync(shelfRepository, bookFiles) }
+    private val folderSync: FolderSync by lazy { FolderSync(shelfRepository, bookFiles) }
 
     override val smbFolders: SmbFolders by lazy {
         SmbFolders(smbServers, smbConnector) { uri, name ->
@@ -91,9 +94,15 @@ class MochifoliumApp : Application(), ReaderDependencies, SmbDependencies {
 
     // Kept under filesDir rather than cacheDir because the database stores these paths.
     // The system may clear cacheDir at any time, which would leave the shelf pointing at nothing.
-    val coverCache: CoverCache by lazy {
+    private val coverCache: CoverCache by lazy {
         val files = CoverFiles(File(filesDir, "covers")) { bookSource.cover(it, COVER_SIZE) }
         CoverCache(shelfStore, bookFiles::isReady, files::draw)
+    }
+
+    val importer: SafBookImporter by lazy { SafBookImporter(contentResolver) }
+
+    val shelfSync: ShelfSync by lazy {
+        ShelfSync(shelfRepository, folderSync, coverCache) { importer.exists(Uri.parse(it)) }
     }
 
     private companion object {
