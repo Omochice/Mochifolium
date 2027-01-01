@@ -1,7 +1,7 @@
 package io.github.omochice.mochifolium.smb
 
 /** Forgets the servers with the test. */
-internal class MemoryServerStore : ServerStore {
+class MemoryServerStore : ServerStore {
     private val servers = mutableListOf<SmbServer>()
 
     override suspend fun add(address: String, user: String): Long {
@@ -21,7 +21,7 @@ internal class MemoryServerStore : ServerStore {
 }
 
 /** Forgets the passwords with the test, or earlier when asked to. */
-internal class MemoryPasswordStore : PasswordStore {
+class MemoryPasswordStore : PasswordStore {
     private val passwords = mutableMapOf<Long, String>()
 
     override fun save(serverId: Long, password: String) {

@@ -4,7 +4,7 @@ import java.io.File
 import java.io.IOException
 
 /** A server with one shared folder. */
-internal class FakeNas : SmbConnector {
+class FakeNas : SmbConnector {
     /** Contents by path within the shared folder. */
     var files: Map<String, String> = emptyMap()
     var isAway = false
