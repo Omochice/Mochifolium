@@ -1,44 +1,21 @@
 package io.github.omochice.mochifolium.reader
 
-import android.content.SharedPreferences
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.core.content.edit
-
 /**
  * Where the contents button rests, at one side of the page.
  *
  * @property height from 0.0 at the top to 1.0 at the bottom, so that it fits any screen.
  */
-internal data class ButtonPlace(val isLeft: Boolean, val height: Float)
+internal data class ButtonPlace(val isLeft: Boolean, val height: Float) {
+    /** @param roomWidth how far the button can move sideways. */
+    fun xIn(roomWidth: Float): Float = if (isLeft) 0f else roomWidth
 
-/** @param room how far the button can move in each direction. */
-internal fun ButtonPlace.offsetIn(room: Size): Offset =
-    Offset(if (isLeft) 0f else room.width, height * room.height)
-
-/** @return the resting place for a button let go at [offset]. */
-internal fun placeNear(offset: Offset, room: Size): ButtonPlace =
-    ButtonPlace(
-        isLeft = offset.x < room.width / 2,
-        height = if (room.height > 0) (offset.y / room.height).coerceIn(0f, 1f) else 0f,
-    )
-
-/** Remembers one place of the contents button for all books. */
-internal class ButtonPlaceStore(private val preferences: SharedPreferences) {
-    /** @return the bottom right when the button was never moved. */
-    fun load(): ButtonPlace =
-        ButtonPlace(
-            isLeft = preferences.getBoolean(IS_LEFT, false),
-            height = preferences.getFloat(HEIGHT, 1f),
-        )
-
-    fun save(place: ButtonPlace) = preferences.edit {
-        putBoolean(IS_LEFT, place.isLeft)
-        putFloat(HEIGHT, place.height)
-    }
-
-    private companion object {
-        const val IS_LEFT = "contents_button_is_left"
-        const val HEIGHT = "contents_button_height"
-    }
+    /** @param roomHeight how far the button can move up and down. */
+    fun yIn(roomHeight: Float): Float = height * roomHeight
 }
+
+/** @return the resting place for a button let go at [x] and [y]. */
+internal fun placeNear(x: Float, y: Float, roomWidth: Float, roomHeight: Float): ButtonPlace =
+    ButtonPlace(
+        isLeft = x < roomWidth / 2,
+        height = if (roomHeight > 0) (y / roomHeight).coerceIn(0f, 1f) else 0f,
+    )
