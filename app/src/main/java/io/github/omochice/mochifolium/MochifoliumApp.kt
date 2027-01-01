@@ -12,10 +12,12 @@ import io.github.omochice.mochifolium.data.FolderSync
 import io.github.omochice.mochifolium.data.RoomServerStore
 import io.github.omochice.mochifolium.data.SafStorage
 import io.github.omochice.mochifolium.data.ShelfRepository
+import io.github.omochice.mochifolium.reader.ReaderDependencies
 import io.github.omochice.mochifolium.readium.BookSource
 import io.github.omochice.mochifolium.smb.BookCopies
 import io.github.omochice.mochifolium.smb.KeystorePasswordStore
 import io.github.omochice.mochifolium.smb.SmbConnector
+import io.github.omochice.mochifolium.smb.SmbDependencies
 import io.github.omochice.mochifolium.smb.SmbFolders
 import io.github.omochice.mochifolium.smb.SmbServers
 import io.github.omochice.mochifolium.smb.SmbStorage
@@ -23,12 +25,12 @@ import io.github.omochice.mochifolium.smb.SmbjConnector
 import java.io.File
 
 /** Holds the process-wide singletons; no DI framework is used because there are only a few. */
-class MochifoliumApp : Application() {
+class MochifoliumApp : Application(), ReaderDependencies, SmbDependencies {
     private val database: AppDatabase by lazy {
         Room.databaseBuilder(this, AppDatabase::class.java, "mochifolium.db").build()
     }
 
-    val repository: BookRepository by lazy {
+    override val repository: BookRepository by lazy {
         BookRepository(database.bookDao())
     }
 
@@ -67,13 +69,13 @@ class MochifoliumApp : Application() {
 
     val folderSync: FolderSync by lazy { FolderSync(shelfRepository, bookFiles) }
 
-    val smbFolders: SmbFolders by lazy {
+    override val smbFolders: SmbFolders by lazy {
         SmbFolders(smbServers, smbConnector) { uri, name ->
             folderSync.add(uri, name, BookSourceType.SMB)
         }
     }
 
-    val bookSource: BookSource by lazy { BookSource(this, bookFiles) }
+    override val bookSource: BookSource by lazy { BookSource(this, bookFiles) }
 
     // Kept under filesDir rather than cacheDir because the database stores these paths.
     // The system may clear cacheDir at any time, which would leave the shelf pointing at nothing.

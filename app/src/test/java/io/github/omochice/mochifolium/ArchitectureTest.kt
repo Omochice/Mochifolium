@@ -23,6 +23,17 @@ class ArchitectureTest {
     }
 
     @Test
+    fun `no package knows the code that assembles the app`() {
+        production.files
+            .filter { layerOf(it.packagee?.name) != null }
+            .assertFalse { file ->
+                file.imports.any {
+                    it.name.substringBeforeLast('.') == ROOT && it.name != "$ROOT.R"
+                }
+            }
+    }
+
+    @Test
     fun `screens reach storage only through the repository`() {
         filesIn("library", "reader").assertFalse { file ->
             file.imports.any { it.name.startsWith("androidx.room") || it.name.endsWith("Dao") }

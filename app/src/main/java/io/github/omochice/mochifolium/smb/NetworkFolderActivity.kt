@@ -23,14 +23,13 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import io.github.omochice.mochifolium.MochifoliumApp
 import io.github.omochice.mochifolium.R
 import io.github.omochice.mochifolium.theme.LeafTheme
 
 /** Adds a folder on an SMB server to the shelf. */
 class NetworkFolderActivity : ComponentActivity() {
     private val viewModel: NetworkFolderViewModel by viewModels {
-        val app = application as MochifoliumApp
+        val app = application as SmbDependencies
         viewModelFactory { initializer { NetworkFolderViewModel(app.smbFolders) } }
     }
 
