@@ -12,3 +12,8 @@
 -keepclassmembers class * {
     @net.engio.mbassy.listener.Handler <methods>;
 }
+
+# Commons Compress, as copied by Readium, creates the fields of a ZIP file by reflection.
+-keepclassmembers class org.readium.r2.shared.util.zip.compress.archivers.zip.Zip64ExtendedInformationExtraField {
+    public <init>();
+}
