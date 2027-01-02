@@ -101,8 +101,9 @@ class ReaderViewModelTest {
         viewModel.onLocatorChanged(startOf("chapter2.xhtml"))
         viewModel.flushProgress()
 
-        shelf.observeLastRead().first { it?.id == bookId }
+        // Without waiting for anything, which would also let the delayed save run.
         assertEquals(startOf("chapter2.xhtml"), store.findPosition(bookId)?.toLocator())
+        assertEquals(bookId, shelf.observeLastRead().first()?.id)
     }
 
     @Test
