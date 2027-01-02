@@ -54,9 +54,10 @@ internal class TableOfContents(
     /** Shows the start of a chapter. */
     suspend fun goTo(target: ChapterTarget) {
         navigator.go(linkedChapters.first { it.chapter.target == target }.link)
-        if (navigator is EpubNavigatorFragment && target.anchor != null && !isFixedLayout) {
+        val anchor = target.anchor
+        if (navigator is EpubNavigatorFragment && anchor != null && !isFixedLayout) {
             withTimeoutOrNull(LOADING_LIMIT_MS) {
-                while (!navigator.finishJumpTo(target.anchor, coveredTopInDp)) delay(RETRY_DELAY_MS)
+                while (!navigator.finishJumpTo(anchor, coveredTopInDp)) delay(RETRY_DELAY_MS)
             }
         }
     }
