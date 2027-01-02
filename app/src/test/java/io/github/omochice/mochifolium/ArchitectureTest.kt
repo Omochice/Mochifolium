@@ -51,6 +51,16 @@ class ArchitectureTest {
     }
 
     @Test
+    fun `only the data package sees how things are stored`() {
+        // The code that assembles the app may import from the data package, so no other rule stops it.
+        production.files
+            .filter { layerOf(it.packagee?.name) != "data" }
+            .assertFalse { file ->
+                file.imports.any { it.name.startsWith("$ROOT.data.") && it.name.endsWith("Entity") }
+            }
+    }
+
+    @Test
     fun `only the reader knows the library that displays books`() {
         production.files
             .filter { layerOf(it.packagee?.name) != "reader" }
