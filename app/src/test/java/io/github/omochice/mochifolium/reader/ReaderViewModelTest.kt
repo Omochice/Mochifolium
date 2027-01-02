@@ -101,7 +101,6 @@ class ReaderViewModelTest {
         viewModel.onLocatorChanged(startOf("chapter2.xhtml"))
         viewModel.flushProgress()
 
-        // Without waiting for anything, which would also let the delayed save run.
         assertEquals(startOf("chapter2.xhtml"), store.findPosition(bookId)?.toLocator())
         assertEquals(bookId, shelf.observeLastRead().first()?.id)
     }
@@ -153,7 +152,14 @@ class ReaderViewModelTest {
 
     private fun viewModelOf(bookId: Long, storage: BookStorage): ReaderViewModel {
         val files = BookFiles { storage }
-        return ReaderViewModel(bookId, store, files, BookSource(context, files), clock = { NOW })
+        return ReaderViewModel(
+            bookId,
+            store,
+            files,
+            BookSource(context, files),
+            clock = { NOW },
+            saveDelayMillis = Long.MAX_VALUE,
+        )
     }
 
     private suspend fun openedBy(viewModel: ReaderViewModel) = viewModel.open() as OpenedBook
