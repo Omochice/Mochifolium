@@ -14,12 +14,14 @@ import java.io.FileNotFoundException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLog
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -57,6 +59,16 @@ class BookSourceTest {
 
         assertNull(coverFrom(storage))
         assertEquals(2, opened)
+    }
+
+    @Test
+    fun `the log tells why a file cannot be read`() = runTest {
+        val cutOff = epub().let { it.copyOf(it.size - 1) }
+
+        assertNull(sourceOn(storageOf(cutOff)).open(storedBook("book.epub", EPUB)))
+
+        val log = ShadowLog.getLogsForTag("BookSource").single().msg
+        assertTrue(log, "NotRecognized" in log)
     }
 
     @Test
