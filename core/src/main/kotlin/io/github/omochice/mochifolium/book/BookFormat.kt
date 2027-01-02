@@ -12,3 +12,6 @@ enum class BookFormat(val mediaType: String, val extension: String) {
         }
     }
 }
+
+/** Media types the reader can open. */
+val SUPPORTED_MEDIA_TYPES: List<String> = BookFormat.entries.map { it.mediaType }
