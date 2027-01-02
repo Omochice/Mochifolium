@@ -126,7 +126,6 @@
             };
             zizmor = {
               enable = true;
-              # The hook leaves out composite actions unless told otherwise.
               files = "^\\.github/(actions|workflows)/";
             };
           };
