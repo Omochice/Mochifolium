@@ -39,8 +39,6 @@ jobs:
               - settings.gradle.kts
               - gradle/**/*
               - gradle.properties
-              - gradlew
-              - gradlew.bat
               - app/**/*
               - baselineprofile/**/*
               - core/**/*
