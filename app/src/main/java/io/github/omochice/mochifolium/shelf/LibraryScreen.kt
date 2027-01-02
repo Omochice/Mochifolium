@@ -145,8 +145,9 @@ private fun FolderButton(name: String, onClick: () -> Unit, modifier: Modifier =
 private fun BookTile(item: ShelfItem, isReady: Boolean, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Box(Modifier.fillMaxWidth().aspectRatio(COVER_ASPECT_RATIO)) {
-            Cover(item, Modifier.fillMaxSize())
-            BookFormat.ofMediaType(item.mediaType)?.let { FormatLabel(it) }
+            Cover(item, Modifier.fillMaxSize()) {
+                BookFormat.ofMediaType(item.mediaType)?.let { FormatLabel(it) }
+            }
             if (!isReady) NotDownloadedMark(Modifier.align(Alignment.BottomEnd).padding(6.dp))
         }
         Text(
