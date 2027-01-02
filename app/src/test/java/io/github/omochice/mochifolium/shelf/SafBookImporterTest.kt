@@ -1,4 +1,4 @@
-package io.github.omochice.mochifolium.data
+package io.github.omochice.mochifolium.shelf
 
 import android.content.Context
 import android.database.Cursor

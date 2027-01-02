@@ -9,7 +9,7 @@ import io.github.omochice.mochifolium.FakeStorage
 import io.github.omochice.mochifolium.book.Book
 import io.github.omochice.mochifolium.book.BookFiles
 import io.github.omochice.mochifolium.book.BookSourceType
-import io.github.omochice.mochifolium.data.SafStorage
+import io.github.omochice.mochifolium.book.SafStorage
 import java.io.FileNotFoundException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

@@ -1,13 +1,10 @@
-package io.github.omochice.mochifolium.data
+package io.github.omochice.mochifolium.book
 
 import android.content.ContentResolver
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import android.util.Log
-import io.github.omochice.mochifolium.book.Book
-import io.github.omochice.mochifolium.book.BookStorage
-import io.github.omochice.mochifolium.book.NewBook
 
 /** Reads books granted through the Storage Access Framework. */
 class SafStorage(private val resolver: ContentResolver) : BookStorage {

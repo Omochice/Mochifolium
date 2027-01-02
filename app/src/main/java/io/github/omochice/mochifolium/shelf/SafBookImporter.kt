@@ -1,4 +1,4 @@
-package io.github.omochice.mochifolium.data
+package io.github.omochice.mochifolium.shelf
 
 import android.content.ContentResolver
 import android.content.Intent
@@ -6,25 +6,8 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.util.Log
-import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.NewBook
-import io.github.omochice.mochifolium.book.SUPPORTED_MEDIA_TYPES
-
-/**
- * Describes a picked document as a book.
- *
- * @return null when [mimeType] is not one of [SUPPORTED_MEDIA_TYPES].
- */
-fun newBookOf(uri: String, mimeType: String?, displayName: String?): NewBook? {
-    if (mimeType == null || mimeType !in SUPPORTED_MEDIA_TYPES) return null
-    val title = displayName?.substringBeforeLast('.')?.takeIf { it.isNotBlank() } ?: uri
-    return NewBook(
-        uri = uri,
-        sourceType = BookSourceType.LOCAL_SAF,
-        mediaType = mimeType,
-        title = title,
-    )
-}
+import io.github.omochice.mochifolium.book.newBookOf
 
 /** Takes in documents and folders picked through the Storage Access Framework. */
 class SafBookImporter(private val resolver: ContentResolver) {

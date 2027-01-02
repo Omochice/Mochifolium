@@ -1,4 +1,4 @@
-package io.github.omochice.mochifolium.library
+package io.github.omochice.mochifolium.shelf
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -31,7 +31,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.omochice.mochifolium.R
-import io.github.omochice.mochifolium.shelf.Shelf
 
 /** Tells which place of the shelf is shown, and leads back up and to adding books. */
 @OptIn(ExperimentalMaterial3Api::class)

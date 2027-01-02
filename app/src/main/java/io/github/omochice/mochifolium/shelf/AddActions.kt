@@ -1,4 +1,4 @@
-package io.github.omochice.mochifolium.library
+package io.github.omochice.mochifolium.shelf
 
 /** The ways to put books on the shelf. */
 class AddActions(

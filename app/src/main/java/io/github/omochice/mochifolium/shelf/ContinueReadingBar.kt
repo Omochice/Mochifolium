@@ -1,4 +1,4 @@
-package io.github.omochice.mochifolium.library
+package io.github.omochice.mochifolium.shelf
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +24,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.omochice.mochifolium.R
-import io.github.omochice.mochifolium.shelf.ShelfItem
 
 /** Floats over the shelf and opens the last read book where it was left. */
 @Composable

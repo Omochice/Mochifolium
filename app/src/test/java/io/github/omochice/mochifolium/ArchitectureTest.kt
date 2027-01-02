@@ -46,14 +46,14 @@ class ArchitectureTest {
 
     @Test
     fun `screens reach storage only through the repository`() {
-        filesIn("library", "reader").assertFalse { file ->
+        filesIn("shelf", "reader").assertFalse { file ->
             file.imports.any { it.name.startsWith("androidx.room") || it.name.endsWith("Dao") }
         }
     }
 
     @Test
     fun `the shelf never opens a publication`() {
-        filesIn("library").assertFalse { file ->
+        filesIn("shelf").assertFalse { file ->
             file.imports.any { it.name.startsWith("org.readium") }
         }
     }
@@ -83,7 +83,6 @@ class ArchitectureTest {
             mapOf(
                 "book" to emptySet(),
                 "data" to setOf("book", "shelf", "smb"),
-                "library" to setOf("book", "data", "shelf"),
                 "readium" to setOf("book"),
                 "reader" to setOf("book", "data", "readium", "theme"),
                 "shelf" to setOf("book"),
