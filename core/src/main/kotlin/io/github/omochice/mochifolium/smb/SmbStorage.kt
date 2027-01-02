@@ -1,6 +1,7 @@
 package io.github.omochice.mochifolium.smb
 
 import io.github.omochice.mochifolium.book.Book
+import io.github.omochice.mochifolium.book.BookFormat
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.BookStorage
 import io.github.omochice.mochifolium.book.NewBook
@@ -95,12 +96,12 @@ class SmbStorage(
     }
 
     private fun newBookOf(uri: SmbUri, entry: SmbEntry): NewBook? {
-        val mediaType =
-            MEDIA_TYPES[entry.name.substringAfterLast('.', "").lowercase()] ?: return null
+        val extension = entry.name.substringAfterLast('.', "").lowercase()
+        val format = BookFormat.entries.find { it.extension == extension } ?: return null
         return NewBook(
             uri = uri.toString(),
             sourceType = BookSourceType.SMB,
-            mediaType = mediaType,
+            mediaType = format.mediaType,
             title = entry.name.substringBeforeLast('.'),
             revision = "${entry.size}-${entry.modifiedAt}",
         )
@@ -109,7 +110,6 @@ class SmbStorage(
     private companion object {
         // The log of Android is out of reach for a rule, but it shows this one as well.
         val log: Logger = Logger.getLogger("SmbStorage")
-        val MEDIA_TYPES = mapOf("epub" to "application/epub+zip", "pdf" to "application/pdf")
     }
 }
 
