@@ -19,7 +19,7 @@ import androidx.room.PrimaryKey
 )
 data class ReadingProgressEntity(
     @PrimaryKey val bookId: Long,
-    /** Readium `Locator` serialized with `Locator.toJSON()`. */
+    /** A Readium `Locator` serialized with `Locator.toJSON()`, which only the reader reads. */
     val locatorJson: String,
     /** Duplicated from the locator so the shelf can show progress without parsing JSON per row. */
     val totalProgression: Double?,

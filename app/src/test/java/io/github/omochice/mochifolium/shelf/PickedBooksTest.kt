@@ -5,8 +5,9 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.NewBook
 import io.github.omochice.mochifolium.data.AppDatabase
-import io.github.omochice.mochifolium.data.BookRepository
+import io.github.omochice.mochifolium.data.RoomReaderStore
 import io.github.omochice.mochifolium.data.shelf
+import io.github.omochice.mochifolium.reader.KeptPosition
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -14,9 +15,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.readium.r2.shared.publication.Locator
-import org.readium.r2.shared.util.Url
-import org.readium.r2.shared.util.mediatype.MediaType
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -24,7 +22,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36])
 class PickedBooksTest {
     private lateinit var database: AppDatabase
-    private lateinit var repository: BookRepository
+    private lateinit var reading: RoomReaderStore
     private lateinit var shelf: ShelfRepository
 
     @Before
@@ -36,7 +34,7 @@ class PickedBooksTest {
                 )
                 .allowMainThreadQueries()
                 .build()
-        repository = BookRepository(database.bookDao())
+        reading = RoomReaderStore(database.bookDao())
         shelf = database.shelf()
     }
 
@@ -58,7 +56,7 @@ class PickedBooksTest {
     @Test
     fun `a picked book returns with its reading position when its file is back`() = runTest {
         val bookId = shelf.addBook(book("vol1"))
-        repository.saveProgress(bookId, sampleLocator())
+        reading.savePosition(bookId, KeptPosition("{}", 0.5), readAt = 1)
 
         shelf.syncPickedBooks { false }
         shelf.syncPickedBooks { true }
@@ -99,12 +97,5 @@ class PickedBooksTest {
             sourceType = BookSourceType.LOCAL_SAF,
             mediaType = "application/pdf",
             title = title,
-        )
-
-    private fun sampleLocator() =
-        Locator(
-            href = Url("publication.pdf")!!,
-            mediaType = MediaType.PDF,
-            locations = Locator.Locations(totalProgression = 0.5, position = 10),
         )
 }

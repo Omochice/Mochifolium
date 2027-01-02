@@ -1,8 +1,6 @@
 package io.github.omochice.mochifolium.reader
 
 import android.content.Context
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -13,25 +11,23 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class ButtonPlaceTest {
-    private val room = Size(width = 100f, height = 200f)
-
     @Test
     fun `the button goes to the nearer side and keeps its height`() {
-        assertEquals(ButtonPlace(isLeft = true, height = 0.25f), placeNear(Offset(49f, 50f), room))
-        assertEquals(ButtonPlace(isLeft = false, height = 0.25f), placeNear(Offset(51f, 50f), room))
+        assertEquals(ButtonPlace(isLeft = true, height = 0.25f), placeNear(49f, 50f, 100f, 200f))
+        assertEquals(ButtonPlace(isLeft = false, height = 0.25f), placeNear(51f, 50f, 100f, 200f))
     }
 
     @Test
     fun `the height is kept in proportion when the room changes`() {
         val place = ButtonPlace(isLeft = false, height = 0.5f)
 
-        assertEquals(Offset(100f, 100f), place.offsetIn(room))
-        assertEquals(Offset(200f, 50f), place.offsetIn(Size(200f, 100f)))
+        assertEquals(100f to 100f, place.xIn(100f) to place.yIn(200f))
+        assertEquals(200f to 50f, place.xIn(200f) to place.yIn(100f))
     }
 
     @Test
     fun `a room too low for the button to move leaves it at the top`() {
-        assertEquals(0f, placeNear(Offset(0f, 0f), Size(100f, 0f)).height)
+        assertEquals(0f, placeNear(0f, 0f, 100f, 0f).height)
     }
 
     @Test

@@ -42,7 +42,11 @@ class ReaderActivity : FragmentActivity() {
     private val viewModel: ReaderViewModel by viewModels {
         val app = application as ReaderDependencies
         val bookId = intent.getLongExtra(EXTRA_BOOK_ID, -1)
-        viewModelFactory { initializer { ReaderViewModel(bookId, app.repository, app.bookSource) } }
+        viewModelFactory {
+            initializer {
+                ReaderViewModel(bookId, app.readerStore, app.bookFiles, app.bookSource)
+            }
+        }
     }
 
     private lateinit var root: ViewGroup

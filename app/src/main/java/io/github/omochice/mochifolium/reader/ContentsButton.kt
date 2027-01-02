@@ -78,7 +78,7 @@ internal fun ContentsButton(
         val colour = MaterialTheme.colorScheme.inverseSurface.copy(alpha = SEE_THROUGH)
         fun settle() {
             isDragged = false
-            val resting = placeNear(offset.value, room)
+            val resting = placeNear(offset.value.x, offset.value.y, room.width, room.height)
             currentOnMove(resting)
             scope.launch { offset.animateTo(resting.offsetIn(room)) }
         }
@@ -117,6 +117,8 @@ internal fun ContentsButton(
         }
     }
 }
+
+private fun ButtonPlace.offsetIn(room: Size) = Offset(xIn(room.width), yIn(room.height))
 
 private fun tabShape(isLeft: Boolean, outerCorner: Dp): Shape =
     if (isLeft) RoundedCornerShape(outerCorner, ROUND, ROUND, outerCorner)

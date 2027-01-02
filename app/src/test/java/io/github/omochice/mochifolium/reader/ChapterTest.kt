@@ -83,6 +83,23 @@ class ChapterTest {
         assertNull(epub(link("b.xhtml", "One")).chapters().currentAt(order = 0) { true })
     }
 
+    @Test
+    fun `the first of several chapters on one page of a PDF is the current one`() {
+        val chapters =
+            pdf(
+                    link("book.pdf#page=1", "One"),
+                    link("book.pdf#page=3", "Two"),
+                    link("book.pdf#page=3", "Three"),
+                )
+                .chapters()
+
+        assertEquals("One", chapters.currentOnPage(2)?.title)
+        assertEquals("Two", chapters.currentOnPage(3)?.title)
+        assertEquals("Three", chapters.currentOnPage(4)?.title)
+    }
+
+    private fun Publication.chapters() = linkedChapters().map { it.chapter }
+
     private fun link(href: String, title: String, vararg children: Link) =
         Link(href = Url(href)!!, title = title, children = children.toList())
 

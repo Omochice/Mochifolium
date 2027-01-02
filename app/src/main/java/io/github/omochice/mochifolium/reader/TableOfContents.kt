@@ -19,8 +19,10 @@ internal class TableOfContents(
     private val navigator: Navigator,
     private val coveredTopInDp: Float,
 ) {
+    private val linkedChapters = publication.linkedChapters()
+
     /** Empty when the book has no table of contents. */
-    val chapters: List<Chapter> = publication.chapters()
+    val chapters: List<Chapter> = linkedChapters.map { it.chapter }
 
     // Each file is a single page then, so there is nothing to scroll to.
     private val isFixedLayout = publication.metadata.layout == Layout.FIXED
@@ -33,12 +35,7 @@ internal class TableOfContents(
     suspend fun currentChapter(): Chapter? {
         val locator = navigator.currentLocator.value
         return if (navigator is EpubNavigatorFragment) chapterInFile(navigator, locator.href)
-        else locator.locations.position?.let(::chapterOnPage)
-    }
-
-    private fun chapterOnPage(page: Int): Chapter? {
-        val first = chapters.firstOrNull { it.target?.order == page }
-        return chapters.currentAt(page) { it == first?.target }
+        else locator.locations.position?.let(chapters::currentOnPage)
     }
 
     private suspend fun chapterInFile(navigator: EpubNavigatorFragment, href: Url): Chapter? =
@@ -56,7 +53,7 @@ internal class TableOfContents(
 
     /** Shows the start of a chapter. */
     suspend fun goTo(target: ChapterTarget) {
-        navigator.go(target.link)
+        navigator.go(linkedChapters.first { it.chapter.target == target }.link)
         if (navigator is EpubNavigatorFragment && target.anchor != null && !isFixedLayout) {
             withTimeoutOrNull(LOADING_LIMIT_MS) {
                 while (!navigator.finishJumpTo(target.anchor, coveredTopInDp)) delay(RETRY_DELAY_MS)

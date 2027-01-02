@@ -34,9 +34,6 @@ class BookSource(context: Context, private val files: BookFiles) {
             )
         )
 
-    /** @return whether [open] can start without waiting for the file. */
-    suspend fun isReady(book: Book): Boolean = files.isReady(book)
-
     /**
      * @param onProgress receives how much of the wait for the file is over, from 0.0 to 1.0.
      * @return the publication, or null when the file is missing or cannot be parsed.

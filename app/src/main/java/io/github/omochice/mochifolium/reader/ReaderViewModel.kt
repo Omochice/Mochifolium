@@ -3,7 +3,7 @@ package io.github.omochice.mochifolium.reader
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.omochice.mochifolium.book.Book
-import io.github.omochice.mochifolium.data.BookRepository
+import io.github.omochice.mochifolium.book.BookFiles
 import io.github.omochice.mochifolium.readium.BookSource
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.NonCancellable
@@ -32,17 +32,18 @@ enum class OpenFailure : OpenResult {
 }
 
 /**
- * A download that has to finish before the book opens.
+ * Opens one book and records how far it has been read.
  *
- * @param progress from 0.0 to 1.0, or null before the first part has arrived.
+ * @param clock returns the current time in epoch milliseconds.
+ * @param saveDelayMillis how long the reading position must stay unchanged before it is saved.
  */
-data class Download(val title: String, val progress: Float? = null)
-
-/** Opens one book and records how far it has been read. */
 class ReaderViewModel(
     private val bookId: Long,
-    private val repository: BookRepository,
+    private val store: ReaderStore,
+    private val files: BookFiles,
     private val bookSource: BookSource,
+    clock: () -> Long = System::currentTimeMillis,
+    saveDelayMillis: Long = 500,
 ) : ViewModel() {
     private var opened: OpenedBook? = null
     private var opening: Deferred<OpenResult>? = null
@@ -55,10 +56,12 @@ class ReaderViewModel(
     // Scrolling emits a locator for nearly every frame.
     // Only the last position matters, so writing each one would load the disk for nothing.
     private val progressSaver =
-        DebouncedSaver<Locator>(viewModelScope, SAVE_DELAY_MS) { locator ->
+        DebouncedSaver<Locator>(viewModelScope, saveDelayMillis) { locator ->
             // The final flush runs while the screen closes and viewModelScope is being cancelled.
             // The write must still finish, or the last position would be lost.
-            withContext(NonCancellable) { repository.saveProgress(bookId, locator) }
+            withContext(NonCancellable) {
+                store.savePosition(bookId, locator.toKeptPosition(), readAt = clock())
+            }
         }
 
     /**
@@ -76,22 +79,19 @@ class ReaderViewModel(
     }
 
     private suspend fun load(): OpenResult {
-        val book = repository.findBook(bookId) ?: return OpenFailure.UNREADABLE
-        val isReady = bookSource.isReady(book)
+        val book = store.findBook(bookId) ?: return OpenFailure.UNREADABLE
+        val isReady = files.isReady(book)
         if (!isReady) _download.value = Download(book.title)
         val publication = bookSource.open(book, ::onDownloaded)
         _download.value = null
         return if (publication == null) failureOf(book)
-        else OpenedBook(publication, repository.loadLocator(bookId)).also { opened = it }
+        else OpenedBook(publication, store.findPosition(bookId)?.toLocator()).also { opened = it }
     }
 
     private suspend fun failureOf(book: Book): OpenFailure =
-        if (bookSource.isReady(book)) OpenFailure.UNREADABLE else OpenFailure.NOT_DOWNLOADED
+        if (files.isReady(book)) OpenFailure.UNREADABLE else OpenFailure.NOT_DOWNLOADED
 
-    // Parts arrive in parallel, so a smaller number may be reported after a larger one.
-    private fun onDownloaded(progress: Float) = _download.update {
-        it?.copy(progress = maxOf(progress, it.progress ?: 0f))
-    }
+    private fun onDownloaded(progress: Float) = _download.update { it?.reaching(progress) }
 
     /** Records [locator] as the current reading position. */
     fun onLocatorChanged(locator: Locator) {
@@ -104,9 +104,5 @@ class ReaderViewModel(
 
     override fun onCleared() {
         opened?.publication?.close()
-    }
-
-    private companion object {
-        const val SAVE_DELAY_MS = 500L
     }
 }
