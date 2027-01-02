@@ -86,21 +86,17 @@ jobs:
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: gradle-cache
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ github.job }}-${{ hashFiles('**/*.gradle*', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+          path: ~/.gradle/caches
+          key: ${{ runner.os }}-gradle-${{ github.job }}-${{ hashFiles('**/*.gradle*', 'gradle/libs.versions.toml', 'flake.lock') }}
           restore-keys: |
             ${{ runner.os }}-gradle-${{ github.job }}-
             ${{ runner.os }}-gradle-
-      - run: nix develop --command ./gradlew :app:lint :app:detektDebug :app:detektDebugUnitTest :core:detektMain :core:detektTest :core:detektTestFixtures
+      - run: nix develop --command gradle :app:lint :app:detektDebug :app:detektDebugUnitTest :core:detektMain :core:detektTest :core:detektTestFixtures
       - name: Save Gradle cache
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.gradle-cache.outputs.cache-hit != 'true' }}
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
+          path: ~/.gradle/caches
           key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -128,22 +124,18 @@ jobs:
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: gradle-cache
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ github.job }}-${{ hashFiles('**/*.gradle*', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+          path: ~/.gradle/caches
+          key: ${{ runner.os }}-gradle-${{ github.job }}-${{ hashFiles('**/*.gradle*', 'gradle/libs.versions.toml', 'flake.lock') }}
           restore-keys: |
             ${{ runner.os }}-gradle-${{ github.job }}-
             ${{ runner.os }}-gradle-
       - name: Run unit tests
-        run: nix develop --command ./gradlew testDebugUnitTest :core:test
+        run: nix develop --command gradle testDebugUnitTest :core:test
       - name: Save Gradle cache
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.gradle-cache.outputs.cache-hit != 'true' }}
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
+          path: ~/.gradle/caches
           key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -173,23 +165,19 @@ jobs:
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: gradle-cache
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ github.job }}-${{ hashFiles('**/*.gradle*', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+          path: ~/.gradle/caches
+          key: ${{ runner.os }}-gradle-${{ github.job }}-${{ hashFiles('**/*.gradle*', 'gradle/libs.versions.toml', 'flake.lock') }}
           restore-keys: |
             ${{ runner.os }}-gradle-${{ github.job }}-
             ${{ runner.os }}-gradle-
-      - run: nix develop --command ./gradlew assembleDebug
+      - run: nix develop --command gradle assembleDebug
       - name: Name the APK after the commit
         run: cp app/build/outputs/apk/debug/app-debug.apk "${RUNNER_TEMP}/app-debug-${GITHUB_SHA}.apk"
       - name: Save Gradle cache
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.gradle-cache.outputs.cache-hit != 'true' }}
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
+          path: ~/.gradle/caches
           key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: upload-apk
