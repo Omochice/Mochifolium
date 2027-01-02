@@ -66,10 +66,11 @@ internal class MemoryShelfStore : ShelfStore {
         bookId: Long,
         relativeDir: String,
         title: String,
+        mediaType: String,
         revision: String?,
     ) {
         val row = row(bookId)
-        row.book = row.book.copy(title = title, revision = revision)
+        row.book = row.book.copy(title = title, mediaType = mediaType, revision = revision)
         row.isMissing = false
     }
 

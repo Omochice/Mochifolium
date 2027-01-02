@@ -78,7 +78,13 @@ class ShelfRepository(
             if (current == null) {
                 addBook(book, folderId)
             } else {
-                store.updateFound(current.id, book.relativeDir, book.title, book.revision)
+                store.updateFound(
+                    current.id,
+                    book.relativeDir,
+                    book.title,
+                    book.mediaType,
+                    book.revision,
+                )
             }
         }
         val foundUris = found.mapTo(mutableSetOf()) { it.uri }

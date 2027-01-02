@@ -62,8 +62,9 @@ class RoomShelfStore(private val books: BookDao, private val shelf: ShelfDao) : 
         bookId: Long,
         relativeDir: String,
         title: String,
+        mediaType: String,
         revision: String?,
-    ) = shelf.updateFoundBook(bookId, relativeDir, title, revision)
+    ) = shelf.updateFoundBook(bookId, relativeDir, title, mediaType, revision)
 
     override suspend fun saveCoverPath(bookId: Long, coverPath: String) =
         books.updateCoverPath(bookId, coverPath)
