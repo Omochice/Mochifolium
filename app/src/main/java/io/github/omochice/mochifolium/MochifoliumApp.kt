@@ -9,12 +9,14 @@ import io.github.omochice.mochifolium.cover.CoverCache
 import io.github.omochice.mochifolium.data.AppDatabase
 import io.github.omochice.mochifolium.data.BookRepository
 import io.github.omochice.mochifolium.data.FolderSync
+import io.github.omochice.mochifolium.data.RoomServerStore
 import io.github.omochice.mochifolium.data.SafStorage
 import io.github.omochice.mochifolium.data.ShelfRepository
 import io.github.omochice.mochifolium.readium.BookSource
 import io.github.omochice.mochifolium.smb.BookCopies
-import io.github.omochice.mochifolium.smb.PasswordStore
+import io.github.omochice.mochifolium.smb.KeystorePasswordStore
 import io.github.omochice.mochifolium.smb.SmbConnector
+import io.github.omochice.mochifolium.smb.SmbFolders
 import io.github.omochice.mochifolium.smb.SmbServers
 import io.github.omochice.mochifolium.smb.SmbStorage
 import io.github.omochice.mochifolium.smb.SmbjConnector
@@ -36,11 +38,14 @@ class MochifoliumApp : Application() {
 
     private val safStorage: SafStorage by lazy { SafStorage(contentResolver) }
 
-    val smbConnector: SmbConnector by lazy { SmbjConnector() }
+    private val smbConnector: SmbConnector by lazy { SmbjConnector() }
 
     // Neither the passwords nor the copies belong in a backup, unlike the rest of the files.
-    val smbServers: SmbServers by lazy {
-        SmbServers(database.serverDao(), PasswordStore(File(noBackupFilesDir, "passwords")))
+    private val smbServers: SmbServers by lazy {
+        SmbServers(
+            RoomServerStore(database.serverDao()),
+            KeystorePasswordStore(File(noBackupFilesDir, "passwords")),
+        )
     }
 
     private val smbStorage: SmbStorage by lazy {
@@ -61,6 +66,12 @@ class MochifoliumApp : Application() {
     }
 
     val folderSync: FolderSync by lazy { FolderSync(shelfRepository, bookFiles) }
+
+    val smbFolders: SmbFolders by lazy {
+        SmbFolders(smbServers, smbConnector) { uri, name ->
+            folderSync.add(uri, name, BookSourceType.SMB)
+        }
+    }
 
     val bookSource: BookSource by lazy { BookSource(this, bookFiles) }
 

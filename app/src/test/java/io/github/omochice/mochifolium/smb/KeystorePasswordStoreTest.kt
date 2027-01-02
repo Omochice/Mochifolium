@@ -15,11 +15,11 @@ import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
-class PasswordStoreTest {
+class KeystorePasswordStoreTest {
     @get:Rule val folder = TemporaryFolder()
 
     private var key: SecretKey = newKey()
-    private val store by lazy { PasswordStore(File(folder.root, "passwords")) { key } }
+    private val store by lazy { KeystorePasswordStore(File(folder.root, "passwords")) { key } }
 
     @Test
     fun `a saved password is loaded for its server only`() {

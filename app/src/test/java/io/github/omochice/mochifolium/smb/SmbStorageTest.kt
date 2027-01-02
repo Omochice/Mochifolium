@@ -1,17 +1,11 @@
 package io.github.omochice.mochifolium.smb
 
-import android.content.Context
-import android.net.Uri
-import androidx.room.Room
-import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.book.Book
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.NewBook
-import io.github.omochice.mochifolium.data.AppDatabase
 import java.io.File
-import javax.crypto.KeyGenerator
+import java.net.URI
 import kotlinx.coroutines.test.runTest
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -20,34 +14,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class SmbStorageTest {
     @get:Rule val folder = TemporaryFolder()
 
-    private val database =
-        Room.inMemoryDatabaseBuilder(
-                ApplicationProvider.getApplicationContext<Context>(),
-                AppDatabase::class.java,
-            )
-            .allowMainThreadQueries()
-            .build()
-    private val key = KeyGenerator.getInstance("AES").generateKey()
-    private val servers by lazy {
-        SmbServers(database.serverDao(), PasswordStore(File(folder.root, "passwords")) { key })
-    }
+    private val servers = SmbServers(MemoryServerStore(), MemoryPasswordStore())
     private val nas = FakeNas()
     private val storage by lazy {
         SmbStorage(servers, nas, BookCopies(File(folder.root, "books"), Long.MAX_VALUE))
-    }
-
-    @After
-    fun tearDown() {
-        database.close()
     }
 
     @Test
@@ -166,5 +140,5 @@ class SmbStorageTest {
     }
 
     private suspend fun read(book: Book): String? =
-        storage.locate(book) {}?.let { File(checkNotNull(Uri.parse(it).path)).readText() }
+        storage.locate(book) {}?.let { File(URI(it)).readText() }
 }

@@ -2,15 +2,11 @@ package io.github.omochice.mochifolium.network
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.omochice.mochifolium.book.BookSourceType
-import io.github.omochice.mochifolium.data.FolderSync
-import io.github.omochice.mochifolium.smb.SmbConnector
-import io.github.omochice.mochifolium.smb.SmbLogin
+import io.github.omochice.mochifolium.smb.OpenServer
+import io.github.omochice.mochifolium.smb.SmbFolders
 import io.github.omochice.mochifolium.smb.SmbLoginException
 import io.github.omochice.mochifolium.smb.SmbPath
-import io.github.omochice.mochifolium.smb.SmbServers
-import io.github.omochice.mochifolium.smb.SmbUri
-import io.github.omochice.mochifolium.smb.isHidden
+import io.github.omochice.mochifolium.smb.serverAddressIn
 import java.io.IOException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -67,9 +63,7 @@ sealed interface NetworkFolderState {
 
 /** Finds a folder on an SMB server and adds it to the shelf. */
 class NetworkFolderViewModel(
-    private val servers: SmbServers,
-    private val connector: SmbConnector,
-    private val folderSync: FolderSync,
+    private val folders: SmbFolders,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
     private val _state = MutableStateFlow<NetworkFolderState>(NetworkFolderState.Login())
@@ -77,13 +71,12 @@ class NetworkFolderViewModel(
     /** What the screen shows. */
     val state: StateFlow<NetworkFolderState> = _state.asStateFlow()
 
-    private var login: SmbLogin? = null
-    private var serverId: Long = 0
+    private var server: OpenServer? = null
     private var job: Job? = null
 
     init {
         viewModelScope.launch(ioDispatcher) {
-            val last = servers.findServers().firstOrNull() ?: return@launch
+            val last = folders.lastServer() ?: return@launch
             _state.compareAndSet(
                 NetworkFolderState.Login(),
                 NetworkFolderState.Login(last.address, last.user),
@@ -97,22 +90,16 @@ class NetworkFolderViewModel(
      * @param password when empty, the one kept for this server is used.
      */
     fun connect(address: String, user: String, password: String) {
-        val host = address.trim().removePrefix("smb://").trimEnd('/')
-        val form = NetworkFolderState.Login(host, user.trim())
+        val form = NetworkFolderState.Login(serverAddressIn(address), user.trim())
         _state.value = form.copy(isBusy = true)
         run(onError = { form.copy(error = it) }) {
-            val entered =
-                if (password.isEmpty()) servers.findLogin(form.address, form.user)
-                else SmbLogin(form.address, form.user, password)
-            if (entered == null) {
+            val opened = folders.logIn(form.address, form.user, password)
+            if (opened == null) {
                 _state.value = form.copy(error = ConnectionError.PASSWORD_MISSING)
                 return@run
             }
-            val shares = connector.connect(entered) { it.shares() }
-            // Kept only now that the server has accepted it.
-            serverId = servers.save(entered)
-            login = entered
-            _state.value = NetworkFolderState.Browse(null, sorted(shares))
+            server = opened
+            _state.value = NetworkFolderState.Browse(null, opened.shares)
         }
     }
 
@@ -126,16 +113,12 @@ class NetworkFolderViewModel(
     fun goUp() {
         job?.cancel()
         val current = _state.value as? NetworkFolderState.Browse ?: return
-        val path = current.path
-        if (path == null) {
+        if (current.path == null) {
+            val login = server?.login
             _state.value = NetworkFolderState.Login(login?.address.orEmpty(), login?.user.orEmpty())
             return
         }
-        browse(
-            current,
-            if (path.path.isEmpty()) null
-            else path.copy(path = path.path.substringBeforeLast('/', "")),
-        )
+        browse(current, current.path.parent)
     }
 
     /** Adds the open folder to the shelf. */
@@ -143,23 +126,17 @@ class NetworkFolderViewModel(
         val current = _state.value as? NetworkFolderState.Browse ?: return
         val path = current.path ?: return
         _state.value = current.copy(isBusy = true, error = null)
-        val name = path.path.substringAfterLast('/').ifEmpty { path.share }
         run(onError = { current.copy(error = it) }) {
-            val isRead = folderSync.add(SmbUri(serverId, path).toString(), name, BookSourceType.SMB)
+            val isRead = folders.add(checkNotNull(server), path)
             _state.value = NetworkFolderState.Added(isRead)
         }
     }
 
     private fun browse(from: NetworkFolderState.Browse, target: SmbPath?) {
-        val entered = login ?: return
+        val opened = server ?: return
         _state.value = from.copy(isBusy = true, error = null)
         run(onError = { from.copy(isBusy = false, error = it) }) {
-            val names =
-                connector.connect(entered) { session ->
-                    if (target == null) session.shares()
-                    else session.list(target).filter { it.isFolder }.map { it.name }
-                }
-            _state.value = NetworkFolderState.Browse(target, sorted(names.filterNot(::isHidden)))
+            _state.value = NetworkFolderState.Browse(target, folders.foldersIn(opened, target))
         }
     }
 
@@ -179,6 +156,4 @@ class NetworkFolderViewModel(
                 }
             }
     }
-
-    private fun sorted(names: List<String>) = names.sortedWith(String.CASE_INSENSITIVE_ORDER)
 }

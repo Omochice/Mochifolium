@@ -1,13 +1,14 @@
 package io.github.omochice.mochifolium.smb
 
-import android.net.Uri
-import android.util.Log
 import io.github.omochice.mochifolium.book.Book
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.BookStorage
 import io.github.omochice.mochifolium.book.NewBook
 import java.io.File
 import java.io.IOException
+import java.net.URI
+import java.util.logging.Level
+import java.util.logging.Logger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -31,7 +32,7 @@ class SmbStorage(
                 buildList { walk(session, folder, "", this) }
             }
         } catch (e: IOException) {
-            Log.w(TAG, "Cannot list $folderUri", e)
+            log.log(Level.WARNING, "Cannot list $folderUri", e)
             null
         }
     }
@@ -45,14 +46,15 @@ class SmbStorage(
                 try {
                     copies.find(book) ?: download(book, onProgress)
                 } catch (e: IOException) {
-                    Log.w(TAG, "Cannot download ${book.uri}", e)
+                    log.log(Level.WARNING, "Cannot download ${book.uri}", e)
                     // An older edition is better than nothing while the server is away.
                     copies.findAny(book)
                 }
             }
             copy?.let {
                 copies.markUsed(it)
-                Uri.fromFile(it).toString()
+                // Not toURI(), which leaves out the empty host that Android writes.
+                URI("file", "", it.absolutePath, null).toString()
             }
         }
 
@@ -105,7 +107,8 @@ class SmbStorage(
     }
 
     private companion object {
-        const val TAG = "SmbStorage"
+        // The log of Android is out of reach for a rule, but it shows this one as well.
+        val log: Logger = Logger.getLogger("SmbStorage")
         val MEDIA_TYPES = mapOf("epub" to "application/epub+zip", "pdf" to "application/pdf")
     }
 }

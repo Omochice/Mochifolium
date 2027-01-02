@@ -3,9 +3,10 @@ package io.github.omochice.mochifolium.data
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import io.github.omochice.mochifolium.smb.SmbServer
 
 /**
- * A server that folders on the shelf are read from.
+ * The stored form of [SmbServer].
  *
  * The password is not here, because the database is part of the backup of the device.
  */
