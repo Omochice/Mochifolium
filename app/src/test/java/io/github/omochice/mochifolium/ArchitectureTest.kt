@@ -52,7 +52,7 @@ class ArchitectureTest {
 
     @Test
     fun `only the data package sees how things are stored`() {
-        // The code that assembles the app may import from the data package, so no other rule stops it.
+        // No other rule limits what the code that assembles the app imports from there.
         production.files
             .filter { layerOf(it.packagee?.name) != "data" }
             .assertFalse { file ->
