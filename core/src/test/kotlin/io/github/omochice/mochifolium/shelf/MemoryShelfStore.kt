@@ -62,15 +62,10 @@ internal class MemoryShelfStore : ShelfStore {
         row(bookId).isMissing = isMissing
     }
 
-    override suspend fun updateFound(
-        bookId: Long,
-        relativeDir: String,
-        title: String,
-        mediaType: String,
-        revision: String?,
-    ) {
+    override suspend fun updateFound(bookId: Long, book: NewBook) {
         val row = row(bookId)
-        row.book = row.book.copy(title = title, mediaType = mediaType, revision = revision)
+        row.book =
+            row.book.copy(title = book.title, mediaType = book.mediaType, revision = book.revision)
         row.isMissing = false
     }
 

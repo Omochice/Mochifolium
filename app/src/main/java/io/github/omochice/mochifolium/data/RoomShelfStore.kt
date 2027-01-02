@@ -58,13 +58,14 @@ class RoomShelfStore(private val books: BookDao, private val shelf: ShelfDao) : 
     override suspend fun setMissing(bookId: Long, isMissing: Boolean) =
         books.updateMissing(bookId, isMissing)
 
-    override suspend fun updateFound(
-        bookId: Long,
-        relativeDir: String,
-        title: String,
-        mediaType: String,
-        revision: String?,
-    ) = shelf.updateFoundBook(bookId, relativeDir, title, mediaType, revision)
+    override suspend fun updateFound(bookId: Long, book: NewBook) =
+        shelf.updateFoundBook(
+            bookId,
+            relativeDir = book.relativeDir,
+            title = book.title,
+            mediaType = book.mediaType,
+            revision = book.revision,
+        )
 
     override suspend fun saveCoverPath(bookId: Long, coverPath: String) =
         books.updateCoverPath(bookId, coverPath)

@@ -62,13 +62,7 @@ interface ShelfStore {
     suspend fun setMissing(bookId: Long, isMissing: Boolean)
 
     /** Takes over the details that a file can change, and shows the book. */
-    suspend fun updateFound(
-        bookId: Long,
-        relativeDir: String,
-        title: String,
-        mediaType: String,
-        revision: String?,
-    )
+    suspend fun updateFound(bookId: Long, book: NewBook)
 
     /** Records where the cover image of the book is stored. */
     suspend fun saveCoverPath(bookId: Long, coverPath: String)
