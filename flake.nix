@@ -114,6 +114,11 @@
               pass_filenames = false;
               stages = [ "pre-push" ];
             };
+            renovate-config-validator = {
+              enable = true;
+              entry = "${pkgs.lib.getExe' pkgs.renovate "renovate-config-validator"} --strict";
+              files = "^renovate\\.json5$";
+            };
             treefmt = {
               enable = true;
               packageOverrides.treefmt = treefmt.config.build.wrapper;
@@ -147,19 +152,6 @@
           # keep-sorted start
           formatting = treefmt.config.build.check self;
           pre-commit = pre-commit-check;
-          renovate =
-            pkgs.runCommand "validate-renovate-config"
-              {
-                buildInputs = with pkgs; [
-                  renovate
-                ];
-                src = self;
-              }
-              ''
-                cd $src
-                renovate-config-validator --strict renovate.json5
-                touch $out
-              '';
           # keep-sorted end
         };
         devShells =
