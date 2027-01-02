@@ -46,9 +46,13 @@ internal fun Cover(
         shape = MaterialTheme.shapes.small,
     ) {
         val image = cover
-        if (image == null) {
-            Column {
-                label()
+        if (image != null) {
+            Image(image, contentDescription = item.title, contentScale = ContentScale.Crop)
+        }
+        Column {
+            // Not once for each case, which would build it anew as soon as the image is loaded.
+            label()
+            if (image == null) {
                 Box(
                     Modifier.weight(1f).fillMaxWidth().padding(8.dp),
                     contentAlignment = Alignment.Center,
@@ -56,9 +60,6 @@ internal fun Cover(
                     Text(item.title, style = MaterialTheme.typography.labelMedium)
                 }
             }
-        } else {
-            Image(image, contentDescription = item.title, contentScale = ContentScale.Crop)
-            Box { label() }
         }
     }
 }
