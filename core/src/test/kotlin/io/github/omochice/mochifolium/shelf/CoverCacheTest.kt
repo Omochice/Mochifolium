@@ -11,6 +11,15 @@ class CoverCacheTest {
     private val drawn = mutableListOf<Long>()
 
     @Test
+    fun `the place of a drawn cover is kept for its book`() = runTest {
+        val bookId = addBook()
+
+        cacheDrawing("cover.jpg").fillMissing()
+
+        assertEquals("cover.jpg", store.coverPathOf(bookId))
+    }
+
+    @Test
     fun `a book that already has a cover is not drawn again`() = runTest {
         addBook()
         val cache = cacheDrawing("cover.jpg")

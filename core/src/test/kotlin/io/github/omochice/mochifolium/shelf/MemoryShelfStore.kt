@@ -77,6 +77,9 @@ internal class MemoryShelfStore : ShelfStore {
         row(bookId).coverPath = coverPath
     }
 
+    /** @return where the cover of the book is stored, or null when it has none yet. */
+    fun coverPathOf(bookId: Long): String? = row(bookId).coverPath
+
     private fun row(bookId: Long) = rows.single { it.book.id == bookId }
 
     private class Row(
