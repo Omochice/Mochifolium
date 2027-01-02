@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.omochice.mochifolium.R
+import io.github.omochice.mochifolium.book.BookFormat
 
 /** The folders and books at one place on the shelf, folders first and books as a grid of covers. */
 @Composable
@@ -144,7 +145,9 @@ private fun FolderButton(name: String, onClick: () -> Unit, modifier: Modifier =
 private fun BookTile(item: ShelfItem, isReady: Boolean, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Box(Modifier.fillMaxWidth().aspectRatio(COVER_ASPECT_RATIO)) {
-            Cover(item, Modifier.fillMaxSize())
+            Cover(item, Modifier.fillMaxSize()) {
+                BookFormat.ofMediaType(item.mediaType)?.let { FormatLabel(it) }
+            }
             if (!isReady) NotDownloadedMark(Modifier.align(Alignment.BottomEnd).padding(6.dp))
         }
         Text(

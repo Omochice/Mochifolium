@@ -119,6 +119,16 @@ class FolderShelfTest {
     }
 
     @Test
+    fun `a file that turned out to be of the other format is shown as that`() = runTest {
+        val folderId = shelf.addFolder("content://tree/comics", "Comics")
+        shelf.syncFolder(folderId, listOf(book("vol1")))
+
+        shelf.syncFolder(folderId, listOf(book("vol1").copy(mediaType = "application/epub+zip")))
+
+        assertEquals(listOf("application/epub+zip"), booksIn(folderId).map { it.mediaType })
+    }
+
+    @Test
     fun `adding the same folder twice keeps one folder`() = runTest {
         val first = shelf.addFolder("content://tree/comics", "Comics")
         val second = shelf.addFolder("content://tree/comics", "Comics")

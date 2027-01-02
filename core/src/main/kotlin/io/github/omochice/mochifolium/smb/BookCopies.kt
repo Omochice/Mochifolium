@@ -1,6 +1,7 @@
 package io.github.omochice.mochifolium.smb
 
 import io.github.omochice.mochifolium.book.Book
+import io.github.omochice.mochifolium.book.BookFormat
 import java.io.File
 import java.io.IOException
 
@@ -67,8 +68,8 @@ class BookCopies(
 
     // The extension tells Readium the format without looking into the file.
     private fun fileOf(book: Book): File {
-        val extension = if (book.mediaType == "application/pdf") "pdf" else "epub"
-        return File(directory, "${book.id}-${book.revision}.$extension")
+        val format = BookFormat.ofMediaType(book.mediaType) ?: BookFormat.EPUB
+        return File(directory, "${book.id}-${book.revision}.${format.extension}")
     }
 
     private fun filesIn(directory: File): List<File> = directory.listFiles().orEmpty().toList()
