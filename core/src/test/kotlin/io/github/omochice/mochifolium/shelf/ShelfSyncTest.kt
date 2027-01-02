@@ -1,54 +1,30 @@
 package io.github.omochice.mochifolium.shelf
 
-import android.content.Context
-import androidx.room.Room
-import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.book.Book
 import io.github.omochice.mochifolium.book.BookFiles
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.BookStorage
 import io.github.omochice.mochifolium.book.NewBook
-import io.github.omochice.mochifolium.data.AppDatabase
-import io.github.omochice.mochifolium.data.RoomShelfStore
-import io.github.omochice.mochifolium.data.shelf
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
 class ShelfSyncTest {
-    private val database =
-        Room.inMemoryDatabaseBuilder(
-                ApplicationProvider.getApplicationContext<Context>(),
-                AppDatabase::class.java,
-            )
-            .allowMainThreadQueries()
-            .build()
     private val inFolder = mutableListOf<String>()
     private val deleted = mutableSetOf<String>()
     private val drawn = mutableListOf<String>()
-    private val shelf = database.shelf()
+    private val store = MemoryShelfStore()
+    private val shelf = ShelfRepository(store, NoContents)
     private val sync =
         ShelfSync(
             shelf,
             FolderSync(shelf, BookFiles { ListedFiles(inFolder) }),
-            CoverCache(RoomShelfStore(database.bookDao(), database.shelfDao())) { book ->
+            CoverCache(store) { book ->
                 drawn += book.title
                 "${book.id}.jpg"
             },
             exists = { it !in deleted },
         )
-
-    @After
-    fun tearDown() {
-        database.close()
-    }
 
     @Test
     fun `a book put into a folder while the app was closed gets a cover at once`() = runTest {
@@ -68,7 +44,7 @@ class ShelfSyncTest {
         sync.catchUp()
 
         assertEquals(emptyList<String>(), drawn)
-        assertEquals(emptyList<ShelfItem>(), shelf.observeShelf().first().books)
+        assertEquals(emptyList<Book>(), store.findShownBooks())
     }
 
     @Test
