@@ -1,4 +1,4 @@
-package io.github.omochice.mochifolium.readium
+package io.github.omochice.mochifolium.reader
 
 import android.content.Context
 import android.graphics.Bitmap
