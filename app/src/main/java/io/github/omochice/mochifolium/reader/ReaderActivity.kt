@@ -30,7 +30,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import io.github.omochice.mochifolium.MochifoliumApp
 import io.github.omochice.mochifolium.R
 import io.github.omochice.mochifolium.theme.LeafTheme
 import kotlinx.coroutines.launch
@@ -41,7 +40,7 @@ import org.readium.r2.shared.ExperimentalReadiumApi
 /** Shows one book in a Readium navigator, scrolling vertically. */
 class ReaderActivity : FragmentActivity() {
     private val viewModel: ReaderViewModel by viewModels {
-        val app = application as MochifoliumApp
+        val app = application as ReaderDependencies
         val bookId = intent.getLongExtra(EXTRA_BOOK_ID, -1)
         viewModelFactory { initializer { ReaderViewModel(bookId, app.repository, app.bookSource) } }
     }

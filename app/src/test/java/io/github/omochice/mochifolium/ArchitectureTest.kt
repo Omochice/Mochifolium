@@ -9,6 +9,17 @@ class ArchitectureTest {
     private val production = Konsist.scopeFromProduction()
 
     @Test
+    fun `names of other packages are written out only in imports`() {
+        // The other rules look only at imports, which a name written out in the code gets around.
+        production.files.assertFalse { file ->
+            file.text
+                .lineSequence()
+                .filterNot { it.startsWith("import ") || it.startsWith("package ") }
+                .any { line -> WATCHED_PACKAGES.any { "$it." in line } }
+        }
+    }
+
+    @Test
     fun `each package imports only the packages allowed for it`() {
         // Konsist 0.18 treats assertArchitecture dependsOn as a permission, not an exclusive list.
         // An import of an unlisted layer would pass there, so the allowed sets are checked here.
@@ -19,6 +30,17 @@ class ArchitectureTest {
                 file.imports
                     .mapNotNull { layerOf(it.name) }
                     .any { it != own && it !in ALLOWED_DEPENDENCIES.getValue(own) }
+            }
+    }
+
+    @Test
+    fun `no package knows the code that assembles the app`() {
+        production.files
+            .filter { layerOf(it.packagee?.name) != null }
+            .assertFalse { file ->
+                file.imports.any {
+                    it.name.substringBeforeLast('.') == ROOT && it.name != "$ROOT.R"
+                }
             }
     }
 
@@ -49,6 +71,9 @@ class ArchitectureTest {
     private companion object {
         const val ROOT = "io.github.omochice.mochifolium"
 
+        /** The packages whose use the rules limit. */
+        val WATCHED_PACKAGES = listOf(ROOT, "androidx.room", "org.readium")
+
         /**
          * The packages each package may import.
          *
@@ -60,10 +85,9 @@ class ArchitectureTest {
                 "cover" to setOf("book", "data"),
                 "data" to setOf("book", "smb"),
                 "library" to setOf("book", "data"),
-                "network" to setOf("smb", "theme"),
                 "readium" to setOf("book"),
                 "reader" to setOf("book", "data", "readium", "theme"),
-                "smb" to setOf("book"),
+                "smb" to setOf("book", "theme"),
                 "theme" to emptySet(),
             )
 

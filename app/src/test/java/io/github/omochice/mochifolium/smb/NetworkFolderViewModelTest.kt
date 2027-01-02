@@ -1,4 +1,4 @@
-package io.github.omochice.mochifolium.network
+package io.github.omochice.mochifolium.smb
 
 import android.content.Context
 import androidx.room.Room
@@ -10,15 +10,6 @@ import io.github.omochice.mochifolium.data.BookRepository
 import io.github.omochice.mochifolium.data.FolderSync
 import io.github.omochice.mochifolium.data.ShelfLocation
 import io.github.omochice.mochifolium.data.ShelfRepository
-import io.github.omochice.mochifolium.smb.BookCopies
-import io.github.omochice.mochifolium.smb.FakeNas
-import io.github.omochice.mochifolium.smb.MemoryPasswordStore
-import io.github.omochice.mochifolium.smb.MemoryServerStore
-import io.github.omochice.mochifolium.smb.SmbFolders
-import io.github.omochice.mochifolium.smb.SmbLogin
-import io.github.omochice.mochifolium.smb.SmbPath
-import io.github.omochice.mochifolium.smb.SmbServers
-import io.github.omochice.mochifolium.smb.SmbStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first

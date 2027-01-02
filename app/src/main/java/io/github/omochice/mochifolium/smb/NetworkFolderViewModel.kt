@@ -1,12 +1,7 @@
-package io.github.omochice.mochifolium.network
+package io.github.omochice.mochifolium.smb
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.omochice.mochifolium.smb.OpenServer
-import io.github.omochice.mochifolium.smb.SmbFolders
-import io.github.omochice.mochifolium.smb.SmbLoginException
-import io.github.omochice.mochifolium.smb.SmbPath
-import io.github.omochice.mochifolium.smb.serverAddressIn
 import java.io.IOException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
