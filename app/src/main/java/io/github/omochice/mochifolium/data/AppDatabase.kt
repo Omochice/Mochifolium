@@ -19,3 +19,6 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun serverDao(): ServerDao
 }
+
+/** What Room returns from an insert that the IGNORE conflict strategy skipped. */
+internal const val NOT_INSERTED = -1L

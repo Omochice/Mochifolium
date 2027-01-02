@@ -6,10 +6,9 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.book.BookFiles
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.data.AppDatabase
-import io.github.omochice.mochifolium.data.BookRepository
-import io.github.omochice.mochifolium.data.FolderSync
-import io.github.omochice.mochifolium.data.ShelfLocation
-import io.github.omochice.mochifolium.data.ShelfRepository
+import io.github.omochice.mochifolium.data.shelf
+import io.github.omochice.mochifolium.shelf.FolderSync
+import io.github.omochice.mochifolium.shelf.ShelfLocation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -42,7 +41,7 @@ class NetworkFolderViewModelTest {
             .build()
     private val servers = SmbServers(MemoryServerStore(), MemoryPasswordStore())
     private val nas = FakeNas()
-    private val shelf = ShelfRepository(database.shelfDao(), BookRepository(database.bookDao()))
+    private val shelf = database.shelf()
     private val viewModel by lazy {
         val storage = SmbStorage(servers, nas, BookCopies(folder.root, Long.MAX_VALUE))
         val sync = FolderSync(shelf, BookFiles { storage })

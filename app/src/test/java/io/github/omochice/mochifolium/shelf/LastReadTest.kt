@@ -1,9 +1,12 @@
-package io.github.omochice.mochifolium.data
+package io.github.omochice.mochifolium.shelf
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.NewBook
+import io.github.omochice.mochifolium.data.AppDatabase
+import io.github.omochice.mochifolium.data.BookRepository
+import io.github.omochice.mochifolium.data.shelf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -36,7 +39,7 @@ class LastReadTest {
                 .allowMainThreadQueries()
                 .build()
         repository = BookRepository(database.bookDao(), clock = { now })
-        shelf = ShelfRepository(database.shelfDao(), repository)
+        shelf = database.shelf()
     }
 
     @After
@@ -48,8 +51,8 @@ class LastReadTest {
     fun `the last read book is the one read most recently, wherever it is on the shelf`() =
         runTest {
             val folderId = shelf.addFolder("content://tree/novels", "Novels")
-            val loose = repository.addBook(book("loose"))
-            val nested = repository.addBook(book("nested", dir = "Soseki"), folderId)
+            val loose = shelf.addBook(book("loose"))
+            val nested = shelf.addBook(book("nested", dir = "Soseki"), folderId)
 
             read(nested, at = 1)
             read(loose, at = 2)
@@ -62,8 +65,8 @@ class LastReadTest {
     @Test
     fun `a book whose file is gone is not the last read book`() = runTest {
         val folderId = shelf.addFolder("content://tree/novels", "Novels")
-        val present = repository.addBook(book("present"))
-        val gone = repository.addBook(book("gone"), folderId)
+        val present = shelf.addBook(book("present"))
+        val gone = shelf.addBook(book("gone"), folderId)
         read(present, at = 1)
         read(gone, at = 2)
 
@@ -74,12 +77,12 @@ class LastReadTest {
 
     @Test
     fun `there is no last read book until one is opened`() = runTest {
-        repository.addBook(book("unopened"))
+        shelf.addBook(book("unopened"))
 
         assertNull(lastRead())
     }
 
-    private suspend fun lastRead(): ShelfItem? = repository.observeLastRead().first()
+    private suspend fun lastRead(): ShelfItem? = shelf.observeLastRead().first()
 
     private suspend fun read(bookId: Long, at: Long) {
         now = at

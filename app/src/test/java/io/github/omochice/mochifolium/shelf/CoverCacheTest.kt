@@ -1,4 +1,4 @@
-package io.github.omochice.mochifolium.cover
+package io.github.omochice.mochifolium.shelf
 
 import android.graphics.Bitmap
 import androidx.room.Room
@@ -7,8 +7,8 @@ import io.github.omochice.mochifolium.book.Book
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.NewBook
 import io.github.omochice.mochifolium.data.AppDatabase
-import io.github.omochice.mochifolium.data.BookRepository
-import io.github.omochice.mochifolium.data.ShelfRepository
+import io.github.omochice.mochifolium.data.RoomShelfStore
+import io.github.omochice.mochifolium.data.shelf
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -31,7 +31,8 @@ class CoverCacheTest {
     @get:Rule val folder = TemporaryFolder()
 
     private lateinit var database: AppDatabase
-    private lateinit var repository: BookRepository
+    private lateinit var store: RoomShelfStore
+    private lateinit var shelf: ShelfRepository
     private val rendered = mutableListOf<Long>()
 
     @Before
@@ -43,7 +44,8 @@ class CoverCacheTest {
                 )
                 .allowMainThreadQueries()
                 .build()
-        repository = BookRepository(database.bookDao())
+        store = RoomShelfStore(database.bookDao(), database.shelfDao())
+        shelf = database.shelf()
     }
 
     @After
@@ -53,7 +55,7 @@ class CoverCacheTest {
 
     @Test
     fun `a book without a cover gets one stored as a file`() = runTest {
-        val bookId = repository.addBook(sampleBook())
+        val bookId = shelf.addBook(sampleBook())
 
         cacheRendering { sampleBitmap() }.fillMissing()
 
@@ -63,7 +65,7 @@ class CoverCacheTest {
 
     @Test
     fun `a book that already has a cover is not rendered again`() = runTest {
-        repository.addBook(sampleBook())
+        shelf.addBook(sampleBook())
         val cache = cacheRendering { sampleBitmap() }
 
         cache.fillMissing()
@@ -74,7 +76,7 @@ class CoverCacheTest {
 
     @Test
     fun `a book whose cover cannot be rendered is tried only once`() = runTest {
-        val bookId = repository.addBook(sampleBook())
+        val bookId = shelf.addBook(sampleBook())
         val cache = cacheRendering { null }
 
         cache.fillMissing()
@@ -86,9 +88,9 @@ class CoverCacheTest {
 
     @Test
     fun `a book that is not ready is left alone until it is`() = runTest {
-        val bookId = repository.addBook(sampleBook())
+        val bookId = shelf.addBook(sampleBook())
         var isReady = false
-        val cache = CoverCache(folder.root, repository, { isReady }) { sampleBitmap() }
+        val cache = CoverCache(store, { isReady }, filesRendering { sampleBitmap() }::draw)
 
         cache.fillMissing()
         assertNull(coverPathOf(bookId))
@@ -99,18 +101,16 @@ class CoverCacheTest {
     }
 
     private fun cacheRendering(render: () -> Bitmap?) =
-        CoverCache(folder.root, repository) { book: Book ->
+        CoverCache(store, draw = filesRendering(render)::draw)
+
+    private fun filesRendering(render: () -> Bitmap?) =
+        CoverFiles(folder.root) { book: Book ->
             rendered += book.id
             render()
         }
 
     private suspend fun coverPathOf(bookId: Long): String? =
-        ShelfRepository(database.shelfDao(), repository)
-            .observeShelf()
-            .first()
-            .books
-            .single { it.id == bookId }
-            .coverPath
+        shelf.observeShelf().first().books.single { it.id == bookId }.coverPath
 
     private fun sampleBook() =
         NewBook(

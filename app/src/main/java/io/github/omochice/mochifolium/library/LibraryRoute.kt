@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.omochice.mochifolium.book.SUPPORTED_MEDIA_TYPES
-import io.github.omochice.mochifolium.data.ShelfLocation
+import io.github.omochice.mochifolium.shelf.ShelfLocation
 
 /** The shelf screen with its bars. */
 @Composable

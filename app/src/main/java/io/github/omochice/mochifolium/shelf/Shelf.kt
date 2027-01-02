@@ -1,4 +1,4 @@
-package io.github.omochice.mochifolium.data
+package io.github.omochice.mochifolium.shelf
 
 /** A place on the shelf: the top, or a directory inside an added folder. */
 sealed interface ShelfLocation {

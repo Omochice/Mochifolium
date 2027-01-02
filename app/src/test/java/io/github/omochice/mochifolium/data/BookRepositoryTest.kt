@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import io.github.omochice.mochifolium.book.BookSourceType
 import io.github.omochice.mochifolium.book.NewBook
+import io.github.omochice.mochifolium.shelf.ShelfRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -36,7 +37,7 @@ class BookRepositoryTest {
                 .allowMainThreadQueries()
                 .build()
         repository = BookRepository(database.bookDao(), clock = { now })
-        shelf = ShelfRepository(database.shelfDao(), repository, clock = { now })
+        shelf = database.shelf(clock = { now })
     }
 
     @After
@@ -46,7 +47,7 @@ class BookRepositoryTest {
 
     @Test
     fun `saved locator is restored with the same position`() = runTest {
-        val bookId = repository.addBook(sampleBook())
+        val bookId = shelf.addBook(sampleBook())
         val locator = sampleLocator(progression = 0.25, totalProgression = 0.4)
 
         repository.saveProgress(bookId, locator)
@@ -56,7 +57,7 @@ class BookRepositoryTest {
 
     @Test
     fun `saving progress again keeps only the latest locator`() = runTest {
-        val bookId = repository.addBook(sampleBook())
+        val bookId = shelf.addBook(sampleBook())
 
         repository.saveProgress(bookId, sampleLocator(progression = 0.1, totalProgression = 0.1))
         val latest = sampleLocator(progression = 0.9, totalProgression = 0.8)
@@ -67,14 +68,14 @@ class BookRepositoryTest {
 
     @Test
     fun `a book never opened has no locator`() = runTest {
-        val bookId = repository.addBook(sampleBook())
+        val bookId = shelf.addBook(sampleBook())
 
         assertNull(repository.loadLocator(bookId))
     }
 
     @Test
     fun `removing a book also removes its progress`() = runTest {
-        val bookId = repository.addBook(sampleBook())
+        val bookId = shelf.addBook(sampleBook())
         repository.saveProgress(bookId, sampleLocator(progression = 0.5, totalProgression = 0.5))
 
         repository.removeBook(bookId)
@@ -85,9 +86,9 @@ class BookRepositoryTest {
     @Test
     fun `shelf lists books with their total progression, newest first`() = runTest {
         now = 1_000L
-        val older = repository.addBook(sampleBook(title = "Older"))
+        val older = shelf.addBook(sampleBook(title = "Older"))
         now = 2_000L
-        val newer = repository.addBook(sampleBook(title = "Newer"))
+        val newer = shelf.addBook(sampleBook(title = "Newer"))
         repository.saveProgress(older, sampleLocator(progression = 0.3, totalProgression = 0.6))
 
         val books = shelf.observeShelf().first().books

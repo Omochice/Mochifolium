@@ -38,8 +38,7 @@ class AppDatabaseMigrationTest {
         createVersion1WithOneReadBook()
 
         val database = Room.databaseBuilder(context, AppDatabase::class.java, NAME).build()
-        val books = BookRepository(database.bookDao())
-        val shelf = ShelfRepository(database.shelfDao(), books).observeShelf().first()
+        val shelf = database.shelf().observeShelf().first()
         database.close()
 
         assertEquals(listOf("Software Design"), shelf.books.map { it.title })
