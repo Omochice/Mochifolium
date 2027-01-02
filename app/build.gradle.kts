@@ -73,6 +73,7 @@ dependencies {
     implementation(libs.dcerpc)
     coreLibraryDesugaring(libs.android.desugar.jdk.libs)
 
+    testImplementation(testFixtures(project(":core")))
     testImplementation(libs.junit)
     testImplementation(libs.konsist)
     testImplementation(libs.robolectric)
