@@ -90,11 +90,20 @@
           src = ./.;
           package = pkgs.prek;
           hooks = {
+            actionlint.enable = true;
             adrs-doctor = {
               enable = true;
               name = "adrs-doctor";
               entry = "${pkgs.lib.getExe pkgs.adrs} doctor --warnings-as-errors";
               files = "^doc/adr/.*\\.md$";
+              pass_filenames = false;
+            };
+            ghalint = {
+              enable = true;
+              package = pkgs.ghalint;
+              entry = "${pkgs.lib.getExe pkgs.ghalint} run";
+              files = "^\\.github/workflows/";
+              types = [ "yaml" ];
               pass_filenames = false;
             };
             gitleaks.enable = true;
@@ -105,10 +114,19 @@
               pass_filenames = false;
               stages = [ "pre-push" ];
             };
+            renovate-config-validator = {
+              enable = true;
+              entry = "${pkgs.lib.getExe' pkgs.renovate "renovate-config-validator"} --strict";
+              files = "^renovate\\.json5$";
+            };
             treefmt = {
               enable = true;
               packageOverrides.treefmt = treefmt.config.build.wrapper;
               stages = [ "pre-push" ];
+            };
+            zizmor = {
+              enable = true;
+              files = "^\\.github/(actions|workflows)/";
             };
           };
         };
@@ -131,39 +149,8 @@
         # keep-sorted start block=yes
         checks = {
           # keep-sorted start
-          actions =
-            pkgs.runCommand "check-actions"
-              {
-                buildInputs = with pkgs; [
-                  actionlint
-                  ghalint
-                  zizmor
-                ];
-                src = self;
-              }
-              ''
-                cd $src
-                # The sandboxed source has no .git, so actionlint cannot discover its config by itself.
-                actionlint -config-file .github/actionlint.yaml .github/**/*.{yaml,yml}
-                ghalint run
-                zizmor .github/workflows .github/actions
-                touch $out
-              '';
           formatting = treefmt.config.build.check self;
           pre-commit = pre-commit-check;
-          renovate =
-            pkgs.runCommand "validate-renovate-config"
-              {
-                buildInputs = with pkgs; [
-                  renovate
-                ];
-                src = self;
-              }
-              ''
-                cd $src
-                renovate-config-validator --strict renovate.json5
-                touch $out
-              '';
           # keep-sorted end
         };
         devShells =
