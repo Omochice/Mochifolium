@@ -186,6 +186,8 @@
               packages = [
                 androidSdk
                 jdk
+                # pkgs.gradle is still Gradle 8, which is too old for the Android Gradle plugin.
+                pkgs.gradle_9
               ];
               ANDROID_HOME = "${androidSdk}/libexec/android-sdk";
               # The Android Gradle plugin refuses to build when this names another SDK, and GitHub's runners set it to their own.
