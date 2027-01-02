@@ -35,6 +35,7 @@ enum class OpenFailure : OpenResult {
  * Opens one book and records how far it has been read.
  *
  * @param clock returns the current time in epoch milliseconds.
+ * @param saveDelayMillis how long the reading position must stay unchanged before it is saved.
  */
 class ReaderViewModel(
     private val bookId: Long,
@@ -42,6 +43,7 @@ class ReaderViewModel(
     private val files: BookFiles,
     private val bookSource: BookSource,
     clock: () -> Long = System::currentTimeMillis,
+    saveDelayMillis: Long = 500,
 ) : ViewModel() {
     private var opened: OpenedBook? = null
     private var opening: Deferred<OpenResult>? = null
@@ -54,7 +56,7 @@ class ReaderViewModel(
     // Scrolling emits a locator for nearly every frame.
     // Only the last position matters, so writing each one would load the disk for nothing.
     private val progressSaver =
-        DebouncedSaver<Locator>(viewModelScope, SAVE_DELAY_MS) { locator ->
+        DebouncedSaver<Locator>(viewModelScope, saveDelayMillis) { locator ->
             // The final flush runs while the screen closes and viewModelScope is being cancelled.
             // The write must still finish, or the last position would be lost.
             withContext(NonCancellable) {
@@ -102,9 +104,5 @@ class ReaderViewModel(
 
     override fun onCleared() {
         opened?.publication?.close()
-    }
-
-    private companion object {
-        const val SAVE_DELAY_MS = 500L
     }
 }
