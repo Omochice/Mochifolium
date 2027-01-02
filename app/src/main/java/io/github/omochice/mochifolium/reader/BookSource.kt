@@ -17,6 +17,9 @@ import org.readium.r2.shared.util.asset.AssetRetriever
 import org.readium.r2.shared.util.getOrElse
 import org.readium.r2.shared.util.http.DefaultHttpClient
 import org.readium.r2.shared.util.toAbsoluteUrl
+import org.readium.r2.shared.util.toDebugDescription
+import org.readium.r2.shared.util.zip.compress.archivers.zip.ExtraFieldUtils
+import org.readium.r2.shared.util.zip.compress.archivers.zip.Zip64ExtendedInformationExtraField
 import org.readium.r2.streamer.PublicationOpener
 import org.readium.r2.streamer.parser.DefaultPublicationParser
 
@@ -61,13 +64,13 @@ class BookSource(context: Context, private val files: BookFiles) {
 
     private suspend fun retrieve(url: AbsoluteUrl): Asset? =
         assetRetriever.retrieve(url).getOrElse {
-            Log.w(TAG, "Cannot retrieve $url: $it")
+            Log.w(TAG, "Cannot retrieve $url: ${it.toDebugDescription()}")
             null
         }
 
     private suspend fun openAsset(asset: Asset): Publication? =
         publicationOpener.open(asset, allowUserInteraction = false).getOrElse {
-            Log.w(TAG, "Cannot open publication: $it")
+            Log.w(TAG, "Cannot open publication: ${it.toDebugDescription()}")
             asset.close()
             null
         }
@@ -90,5 +93,11 @@ class BookSource(context: Context, private val files: BookFiles) {
 
     private companion object {
         const val TAG = "BookSource"
+
+        init {
+            // Readium's copy of Commons Compress lost this registration.
+            // Without it, a file with a single ZIP64 field is refused as a whole.
+            ExtraFieldUtils.register(Zip64ExtendedInformationExtraField::class.java)
+        }
     }
 }
